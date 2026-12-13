@@ -1,0 +1,21 @@
+{
+  "name": "blender-box-cdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "cdk sample for one blender gpu box. see docs/infrastructure-as-code.md",
+  "license": "MIT",
+  "scripts": {
+    "synth": "cdk synth --quiet",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "aws-cdk": "^2.1150.0",
+    "constructs": "^10.4.2",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.6.3"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.279.0"
+  }
+}
