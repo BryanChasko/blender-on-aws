@@ -10,7 +10,7 @@ command from `examples/`.
     <td width="33%"><img src="assets/mayu-turntable.webp" width="100%" alt="turntable of mayu from the fuzzypixel short picchu"></td>
   </tr>
   <tr>
-    <td>fiona from amazon sumerian hosts, playing the asl sign thank-you exported by blender-asl-cheremes-public. the clip plays raw on the bind pose, so the off hand stays in the rig's rest pose; in the engine it is added on top of the idle. 36 frames, 27 s for the whole job</td>
+    <td>fiona from amazon sumerian hosts, playing the asl sign thank-you exported by blender-asl-cheremes-public. the clip plays raw on the bind pose, so the off hand stays in the rig's rest pose; in the engine it is added on top of the idle. 36 rendered frames packed into a 30-frame webp (img2webp merges identical frames), 27 s for the whole job</td>
     <td>rain rig (cc) blender foundation | studio.blender.org. eevee turntable, 24 frames in 23 s</td>
     <td>mayu from picchu by fuzzypixel, an amazon creative team (cc-by-nc-4.0). eevee turntable with the file's own world, 21.9 gb peak ram</td>
   </tr>

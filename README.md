@@ -41,8 +41,8 @@ the rules that make it work:
 4. **launch once, then start and stop.** a launch needs broad permissions. start, run and stop need three narrow
    ones, so a sandbox or an agent session can drive the box without ever creating one. see
    [docs/restricted-session.md](docs/restricted-session.md).
-5. **compress on the box.** frames become one animated webp before they leave it. the thank-you job dropped from
-   16.3 mb of png to 160 kb. see [`bin/pack-webp`](bin/pack-webp).
+5. **compress on the box.** frames become one animated webp before they leave it. the thank-you job's 16.3 mb of png
+   became one 128 kb webp, 160 kb for the whole job tarball. see [`bin/pack-webp`](bin/pack-webp).
 
 ## start here
 
