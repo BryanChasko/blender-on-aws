@@ -43,3 +43,9 @@ the other way round:
    `run-blender/samples/<job>/in.tar.gz` and `out.tar.gz`.
 3. set `BOX_BUCKET_REGION` when the bucket lives in another region than the box. cross-account works when the
    bucket policy names the box role.
+4. set `BOX_S3_PROFILE` when the session reaches the bucket through a different role than the one that drives
+   the box. `ec2` and `ssm` calls use `BOX_PROFILE`, `s3` calls use `BOX_S3_PROFILE`.
+5. a role that may launch but not read ssm parameters or cancel spot requests: pass `AMI=<ami-id>` and the tag
+   value its `RunInstances` condition requires as `PROJECT=<value>` to `provision/launch.sh`. stop the box when you
+   are done, never terminate it: a terminated persistent spot instance is replaced unless its request is cancelled,
+   and the role cannot cancel it. a user stop disables the request instead.
