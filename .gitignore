@@ -1,3 +1,4 @@
 .scratch/
 *.blend1
 out/
+__pycache__/

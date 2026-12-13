@@ -1,0 +1,116 @@
+# blender on aws: a gpu you start like a laptop and never ssh into
+
+_2026-12-13_
+
+<img src="../docs/assets/thank-you-fiona.webp" width="360" alt="the amazon sumerian host fiona signing thank-you, rendered headless on ec2">
+
+this is fiona, one of the amazon sumerian hosts, signing thank-you in american sign language. the sign was authored
+from its cheremes in blender, exported as a 72-frame glb clip, played back on her rig and rendered headless on an
+ec2 gpu box. the whole job, from fetching the rig to an animated webp on my laptop, took 27 seconds on the box. i
+never opened a terminal on that machine. it has no ssh key, and nothing can reach it from the internet.
+
+here is how it got that way, including the parts that went wrong.
+
+## the cpu was the bottleneck i did not see
+
+the asl project ([blender-asl-cheremes-public](https://github.com/BryanChasko/blender-asl-cheremes-public)) builds
+signing hosts for the web. every change to a handshape means re-exporting the clips that use it and rendering them
+again so a reviewer can compare them with human signers. for weeks that ran on a local workstation, and each sign's
+renders took a few minutes. the same machine was also running image generation for other projects, so every
+render slowed those down too.
+
+moving to a gpu box was the obvious fix. the first try on a `g5.xlarge` was slower than the workstation: 7 eevee
+tiles in 27 minutes. `nvidia-smi` showed 0% the whole time.
+
+## the one flag that matters
+
+i had wrapped blender in `xvfb-run`, the usual advice for headless rendering. xvfb gives blender a fake display,
+blender opens an opengl context on it, and that context is mesa's software renderer. the nvidia gpu sat idle and
+nothing logged an error.
+
+the fix is one flag and one missing variable:
+
+```bash
+env -u DISPLAY blender -b --factory-startup --gpu-backend vulkan -P job.py
+```
+
+with vulkan and no display, the same job rendered 11 tiles in 13 seconds, and the output matched the opengl
+render pixel for pixel. after that, all 157 sign clips with their thumbnail rolls and comparison views, 2,669 tiles,
+took about 12.5 minutes of gpu time.
+
+## never ssh
+
+the box is reached only through aws systems manager. a small script, `bin/blender-box`, does the whole loop:
+
+1. `up` starts the instance and waits for ssm to report it online.
+2. `put` tars a folder to s3.
+3. `run` sends one shell script with `ssm send-command`. the script pulls the tarball, runs the job, samples ram,
+   tars the outputs back to s3 and exits with the job's exit code.
+4. `get` pulls the outputs.
+5. `down` stops the box. the disk stays, with blender and every downloaded asset on it.
+
+one tarball each way is deliberate. the box role and the caller each need only get and put on one s3 prefix. that
+matters for the next part.
+
+## letting a sandbox drive a gpu
+
+i do much of this work from a browser sandbox, [bryanchasko.com/bench](https://bryanchasko.com/bench), and from
+ai coding agents. i do not want either of them able to launch gpu machines. so the box is launched once, by an
+admin, and tagged. the session's role can start, stop and send commands only to instances with that tag, and read
+and write one s3 prefix. it can render all day and still cannot create a machine.
+
+## the box size is a ram question
+
+to test the setup beyond my own rigs i pulled three outside sources onto the box:
+
+- the [amazon sumerian hosts](https://github.com/aws-samples/amazon-sumerian-hosts): fiona's idle clip, 24 frames
+  in 34 seconds round trip.
+- rain from the [blender studio character library](https://studio.blender.org/characters/): an eevee turntable,
+  24 frames in 23 seconds.
+- mayu from picchu, a fuzzypixel short shared in the
+  [nimble studio demo assets](https://github.com/aws-samples/nimblestudio-demo-assets).
+
+<img src="../docs/assets/mayu-turntable.webp" width="300" alt="turntable of mayu from the fuzzypixel short picchu">
+
+mayu killed the box. her render rig subdivides at render time: one surface-deform target goes from 99,152 to
+396,608 polygons. on the 16 gb `g5.xlarge` the kernel killed blender with exit 137. capping subdivision at level 1
+was not enough: the box thrashed until ssm gave up after 28 minutes. on a 32 gb `g5.2xlarge` she rendered in 111
+seconds with a 21.9 gb peak.
+
+the resize itself taught two more things. aws refuses to change the type of a spot instance, even a stopped one
+(`UnsupportedOperation`). and a stopped persistent spot box still holds spot quota, so the new box failed with
+`MaxSpotInstanceCountExceeded` until i cancelled the old request and terminated the old instance.
+
+## what a cpu box is good for
+
+i also ran rain on a `c7a.2xlarge`, 8 cpu cores and no gpu. eevee took 676 seconds for 4 frames, about 170
+seconds a frame against under one on the a10g. blender fell back to software egl, logged three `EGL_BAD_MATCH`
+errors and kept going. cycles on the cpu did the same 4 frames in 16 seconds, faster than the first optix run on
+the gpu, which paid for kernel setup. so a cpu box is right for exports, bake checks, tests and small cycles jobs,
+and wrong for anything eevee.
+
+## spot, honestly
+
+spot cost 17 to 45 percent less than on-demand for a `g5.xlarge` on the day i checked, and it was not free. one `g5.xlarge` was reclaimed twice in 90 minutes and
+again 40 minutes later. another day, no capacity existed for four gpu types in two zones, on-demand included,
+until a spot box appeared three minutes later. a persistent request that stops on interruption makes this
+survivable. the disk stays, and the box comes back with one call. it also comes back on its own when capacity
+returns, which surprised me the first time.
+
+## ship webp, not png
+
+the thank-you job rendered 36 png frames, 16.3 mb. packing them on the box into one animated webp with `img2webp`
+made it 128 kb, and the whole job tarball 160 kb. every byte that crosses the network costs time, so frames get
+compressed before they leave the box.
+
+## what is next
+
+comfyui runs on the same kind of box, and the next step is to wire blender render passes (depth, normals, lines)
+into controlnet on the gpu that rendered them. on a single a10g they run one after the other: eevee and sdxl both
+want the vram.
+
+everything here, the scripts, the iam policies and the lessons, is in
+[BryanChasko/blender-on-aws](https://github.com/BryanChasko/blender-on-aws).
+
+_rain rig (cc) blender foundation | studio.blender.org. mayu from picchu by fuzzypixel, an amazon creative team,
+cc-by-nc-4.0. fiona from amazon sumerian hosts, cc-by-4.0._

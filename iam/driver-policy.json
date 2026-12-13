@@ -1,0 +1,37 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StartStopTaggedBoxes",
+      "Effect": "Allow",
+      "Action": ["ec2:StartInstances", "ec2:StopInstances"],
+      "Resource": "arn:aws:ec2:<region>:<account-id>:instance/*",
+      "Condition": { "StringEquals": { "ec2:ResourceTag/gpu-pool": "true" } }
+    },
+    {
+      "Sid": "DescribeAnything",
+      "Effect": "Allow",
+      "Action": ["ec2:DescribeInstances", "ec2:DescribeInstanceStatus", "ssm:DescribeInstanceInformation", "ssm:GetCommandInvocation", "ssm:ListCommandInvocations"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "RunShellScriptDocument",
+      "Effect": "Allow",
+      "Action": "ssm:SendCommand",
+      "Resource": "arn:aws:ssm:<region>::document/AWS-RunShellScript"
+    },
+    {
+      "Sid": "RunOnTaggedBoxesOnly",
+      "Effect": "Allow",
+      "Action": "ssm:SendCommand",
+      "Resource": "arn:aws:ec2:<region>:<account-id>:instance/*",
+      "Condition": { "StringEquals": { "ssm:resourceTag/gpu-pool": "true" } }
+    },
+    {
+      "Sid": "JobTarballs",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:AbortMultipartUpload"],
+      "Resource": "arn:aws:s3:::<bucket>/blender-box/*"
+    }
+  ]
+}
