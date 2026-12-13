@@ -16,6 +16,7 @@
 #   BOX_PROFILE  aws cli profile for your calls
 #   BOX_REGION   region of the box
 #   BOX_BUCKET_REGION  region of the bucket (defaults to BOX_REGION)
+#   BOX_S3_PROFILE     profile for the s3 calls when another role owns the bucket (defaults to BOX_PROFILE)
 #   BOX_PREFIX   key prefix inside the bucket (default blender-box)
 #
 # files move as one tarball per direction (<prefix>/<job>/in.tar.gz and out.tar.gz), so both roles need only
@@ -27,10 +28,11 @@ usage() { sed -n '2,20p' "$0"; exit 2; }
 : "${BOX_ID:?set BOX_ID}" "${BOX_BUCKET:?set BOX_BUCKET}" "${BOX_PROFILE:?set BOX_PROFILE}" "${BOX_REGION:?set BOX_REGION}"
 BOX_PREFIX="${BOX_PREFIX:-blender-box}"
 BOX_BUCKET_REGION="${BOX_BUCKET_REGION:-$BOX_REGION}"
+BOX_S3_PROFILE="${BOX_S3_PROFILE:-$BOX_PROFILE}"
 
 ec2() { aws ec2 --profile "$BOX_PROFILE" --region "$BOX_REGION" "$@"; }
 ssm() { aws ssm --profile "$BOX_PROFILE" --region "$BOX_REGION" "$@"; }
-s3() { aws s3 --profile "$BOX_PROFILE" --region "$BOX_BUCKET_REGION" "$@"; }
+s3() { aws s3 --profile "$BOX_S3_PROFILE" --region "$BOX_BUCKET_REGION" "$@"; }
 
 check_job() {
   [[ "$1" =~ ^[a-z0-9][a-z0-9-]{0,39}$ ]] || { echo "job names are 1-40 chars of a-z, 0-9 and -" >&2; exit 2; }
