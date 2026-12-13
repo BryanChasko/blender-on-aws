@@ -1,0 +1,17 @@
+#!/bin/bash
+# turn a folder of rendered png frames into one animated webp, on the box, before anything crosses the network.
+#   pack-webp <frames-dir> <out.webp> [frame-ms] [quality] [--keep]
+# defaults: 83 ms a frame (12 fps), quality 80, lossy, encoder effort 6. the png frames are deleted afterwards
+# unless --keep is given, so the job's out tarball carries the webp only.
+# format order for anything that leaves the box: webp (animated or still), then gif, then png. never jpg.
+# needs img2webp from libwebp-tools (installed by provision/user-data.sh).
+set -euo pipefail
+[ "$#" -ge 2 ] || { sed -n '2,7p' "$0"; exit 2; }
+DIR="$1" OUT="$2" MS="${3:-83}" Q="${4:-80}" KEEP="${5:-}"
+mapfile -t frames < <(find "$DIR" -maxdepth 1 -name '*.png' | sort)
+[ "${#frames[@]}" -gt 0 ] || { echo "no png frames in $DIR" >&2; exit 1; }
+before=$(du -cb "${frames[@]}" | tail -1 | cut -f1)
+img2webp -loop 0 -lossy -q "$Q" -m 6 -d "$MS" "${frames[@]}" -o "$OUT" >/dev/null
+after=$(stat -c %s "$OUT")
+echo "pack-webp frames=${#frames[@]} png_bytes=${before} webp_bytes=${after} ratio=$((before / (after > 0 ? after : 1)))x"
+[ "$KEEP" = "--keep" ] || rm -f "${frames[@]}"
