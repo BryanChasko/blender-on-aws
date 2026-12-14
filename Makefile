@@ -1,7 +1,7 @@
 SCRIPTS := bin/blender-box bin/pack-webp provision/launch.sh provision/user-data.sh $(wildcard examples/*/*.sh)
-PY := $(wildcard examples/*/*.py)
+PY := $(wildcard examples/*/*.py tools/*/*.py)
 JSON := $(wildcard iam/*.json)
-DOCS := $(shell find . -name '*.md' -not -path './.scratch/*' -not -path './.git/*') $(SCRIPTS) $(PY) $(JSON)
+DOCS := $(shell find . -name '*.md' -not -path './.scratch/*' -not -path './.git/*' -not -path './infra/*/node_modules/*') $(SCRIPTS) $(PY) $(JSON)
 
 .PHONY: check
 check:
