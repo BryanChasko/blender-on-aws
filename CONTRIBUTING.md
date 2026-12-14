@@ -36,7 +36,7 @@ or the blocked report (see "blocked report" below) is written
 | no destructive git                  | no force push, history rewrite, `reset --hard`, `clean -f` or `branch -D`. take the non-destructive path                                                                                                |
 | clean up what was replaced          | delete branches, files, images and cloud resources the session created and replaced, the same session, and list them in `STATUS.md`                                                                             |
 | leave other work alone              | uncommitted changes or branches from someone else stay untouched: no edits, moves or deletes                                                                                                                  |
-| done needs evidence                 | a claim of done names the command and its exit code, or the file and line. an unchecked claim is not done                                                                                               |
+| done needs evidence                 | a claim of done names the command and the exit code, or the file and line. an unchecked claim is not done                                                                                               |
 | blocked, not stopped                | when a step fails twice the same way, change the approach. on the third failure write the blocked report (below). that report is the only acceptable way to stop short                                  |
 | secrets stay out                    | no keys, tokens or passwords in files, commits, logs or command lines. keep secrets in the secret store the task names; the commands section names the store only if a repo file does                          |
 
@@ -47,7 +47,7 @@ a draft if none is open yet) and a `blocked` row in `STATUS.md`. the report has 
 
 - step: the step in progress
 - command: the one failing command, exactly as run
-- output: its last lines and exit code
+- output: the last lines and the exit code
 - tried: the approaches that failed, one line each
 
 then push. the next person or agent starts from that report

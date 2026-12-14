@@ -24,7 +24,7 @@ one 1024x1024 sdxl image at 20 steps in about 25 to 35 s. a `g5.2xlarge` is not 
   (4 minutes per 170 mb checkpoint). presigned s3 urls move 1.4 gb of loras in about 2 minutes.
 - instance-store nvme on the deep learning ami (`/opt/dlami/nvme`) is gone after a stop. anything kept there is
   rebuilt on every start. keep comfyui on the root volume if the instance is stopped and started.
-- kill comfyui by its unit, not by pattern. `pkill -f "ComfyUI/main.py"` misses `python main.py` and leaves 7 gb of
+- kill comfyui by the systemd unit, not by pattern. `pkill -f "ComfyUI/main.py"` misses `python main.py` and leaves 7 gb of
   vram held.
 
 ## blender and comfyui together

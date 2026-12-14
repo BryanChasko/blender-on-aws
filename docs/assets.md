@@ -53,7 +53,7 @@ bin/blender-ec2 run asl 'bash in/run.sh thank-you fiona'
 
 [studio.blender.org/characters](https://studio.blender.org/characters/): fully rigged characters from the blender
 open movies. rain, snow, ellie, einar, the sprite fright cast and the spring cast are marked free. credit each one
-the way its page says, for rain: "rain rig (cc) blender foundation | studio.blender.org".
+the way the asset page asks, for rain: "rain rig (cc) blender foundation | studio.blender.org".
 
 - the page links the `.blend` under `/download-source/files/...`. a plain `curl -L` downloaded rain with no login
 - character files ship rigs, not shots: often no camera and no light.

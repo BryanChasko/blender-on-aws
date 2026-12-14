@@ -14,7 +14,7 @@
 
 ## how the loop works
 
-the file opens with the rig in its rest pose, arms straight out. two steps turn that into a pose:
+the file opens with the rig in the rest pose, arms straight out. two steps turn that into a pose:
 
 - **pose through the rig's own controls.** cloudrig arms start in ik, so rotating the fk bones does nothing until
   the switch moves. the spec sets `Properties_IKFK` `ik_arm_left` and `ik_arm_right` to 0, then keys

@@ -95,7 +95,7 @@ and wrong for anything eevee.
 spot cost 17 to 45 percent less than on-demand for a `g5.xlarge` on the day i checked, and the savings were not free. one `g5.xlarge` was reclaimed twice in 90 minutes and
 again 40 minutes later. another day, no capacity existed for four gpu types in two zones, on-demand included,
 until a spot instance appeared three minutes later. a persistent request that stops on interruption makes this
-survivable. the disk stays, and the instance comes back with one call. the instance also comes back on its own when capacity
+survivable. the disk stays, and the instance comes back with one call. the instance also comes back unattended when capacity
 returns, which surprised me the first time.
 
 ## ship webp, not png

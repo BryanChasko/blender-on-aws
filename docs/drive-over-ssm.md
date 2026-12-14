@@ -34,7 +34,7 @@ list and no delete. that fits roles the operator does not control, such as a sha
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `get-command-invocation` returns at most 24,000 characters of stdout | keep logs in `out/` and read them after `get`. the wrapper prints only the last 60 lines |
 | `executionTimeout` defaults to 3,600 s in the document | `blender-ec2 run <job> '<cmd>' <seconds>` sets the timeout per job                                       |
-| a command that runs past its timeout shows `TimedOut`  | ssm stops waiting, but the process may still run. check with `status` before starting another    |
+| a command that runs past the timeout shows `TimedOut` | ssm stops waiting, but the process may still run. check with `status` before starting another    |
 | a full root disk breaks ssm entirely                   | even `echo` fails with no output. keep caches and downloads under `/root/jobs`, sized to the disk |
 | the ssm agent runs commands as root                    | `HOME` is not set. blender needs `HOME`, so the preamble sets `HOME`                                     |
 

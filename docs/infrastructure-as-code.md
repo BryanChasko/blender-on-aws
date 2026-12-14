@@ -87,7 +87,7 @@ they stub boto3 and make no aws calls.
 
 | parameter | cloudformation | cdk | sam | default | meaning |
 | --- | --- | --- | --- | --- | --- |
-| instance name | `InstanceName` | `InstanceName` | n/a | `blender-ec2` | value of the `Name` tag on the instance and its volume |
+| instance name | `InstanceName` | `InstanceName` | n/a | `blender-ec2` | value of the `Name` tag on the instance and the root volume |
 | project tag | `ProjectTag` | `ProjectTag` | n/a | `blender-on-aws` | value of the `Project` tag |
 | bucket | `BucketName` | `BucketName` | n/a | none | bucket for the job tarballs under `blender-ec2/` |
 | subnet | `SubnetId` | `SubnetId` | n/a | none | subnet with a route out |
@@ -96,7 +96,7 @@ they stub boto3 and make no aws calls.
 | image | `ImageId` | none, resolved in code | n/a | deep learning base oss nvidia driver ami, from ssm | ssm parameter read at deploy time |
 | instance | n/a | n/a | `InstanceId` | none | the existing instance the function checks and stops |
 
-the cdk stack names its image parameter after the ssm path, because `ec2.MachineImage.fromSsmParameter` creates that parameter.
+the cdk stack names the image parameter after the ssm path, because `ec2.MachineImage.fromSsmParameter` creates that parameter.
 the cloudformation sample exposes the same path as `ImageId`.
 
 ## mapping to launch.sh
@@ -121,11 +121,11 @@ the cloudformation sample exposes the same path as `ImageId`.
 
 ## before deploying
 
-- stack delete terminates the instance. a persistent spot request relaunches a terminated instance unless its request is
+- stack delete terminates the instance. a persistent spot request relaunches a terminated instance unless the spot request is
   cancelled first. see the remove section in [provision-gpu-instance.md](provision-gpu-instance.md).
 - the spot option lives in the launch template and the sample uses `AWS::EC2::Instance`. no check in this repo
   confirms that a stack-launched instance comes up as a spot instance. check the instance lifecycle after the first
   deploy.
 - the spot quota is `all g and vt spot instance requests`. check the quota first (see provision-gpu-instance.md).
-- `make check` skips `infra/*/node_modules` in its docs scan, and `make iac` removes `node_modules`, `cdk.out` and
+- `make check` skips `infra/*/node_modules` in the docs scan, and `make iac` removes `node_modules`, `cdk.out` and
   `.aws-sam` when the validation finishes.
