@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""fail on banned words in prose: and, you, your, it, its, box, boxes.
+
+    check-words <file>...
+
+markdown files: every line outside fenced code blocks and inline code spans. other files: comment lines (#, //)
+and the text of python docstrings. code itself is not checked, so a python `and` operator passes. "bounding box"
+is the geometry term and passes. why: the house style writes the subject out ("the instance", "the script")
+instead of a pronoun, and lists items with commas instead of "and".
+"""
+import re
+import sys
+
+BANNED = re.compile(r"\b(and|you|your|it|its|box|boxes)\b", re.IGNORECASE)
+ALLOWED = re.compile(r"bounding box|thank-you", re.IGNORECASE)
+INLINE_CODE = re.compile(r"`[^`]*`")
+LINK_TARGET = re.compile(r"\]\([^)]*\)|https?://\S+|<[^>]+>")
+
+
+def prose_lines(path):
+    text = open(path, encoding="utf-8").read().split("\n")
+    if path.endswith(".md"):
+        fenced = False
+        for n, line in enumerate(text, 1):
+            if line.lstrip().startswith("```"):
+                fenced = not fenced
+                continue
+            if not fenced:
+                yield n, line
+        return
+    in_doc = False
+    for n, line in enumerate(text, 1):
+        s = line.strip()
+        if path.endswith(".py") and s.count('"""') == 1:
+            in_doc = not in_doc
+            yield n, s
+            continue
+        if in_doc or (path.endswith(".py") and s.startswith('"""')):
+            yield n, s
+        elif s.startswith("#") and not s.startswith("#!"):
+            yield n, s
+        elif s.startswith("//"):
+            yield n, s
+        elif re.match(r"^(Description|description):", s) or "description: '" in s:
+            yield n, s
+
+
+bad = 0
+for path in sys.argv[1:]:
+    for n, line in prose_lines(path):
+        clean = LINK_TARGET.sub(" ", INLINE_CODE.sub(" ", ALLOWED.sub(" ", line)))
+        m = BANNED.search(clean)
+        if m:
+            print(f"{path}:{n}: '{m.group(0)}': {line.strip()[:110]}")
+            bad += 1
+sys.exit(1 if bad else 0)
