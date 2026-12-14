@@ -27,7 +27,7 @@ the disk. the steps below handle each failure the request runs into.
 | error                              | cause                                                       | do this                                                                                       |
 | ---------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `InsufficientInstanceCapacity`     | no spot capacity for that type in that zone right now       | retry every few minutes, or launch in a subnet in another zone. in one test capacity came back 3 minutes after a miss |
-| `MaxSpotInstanceCountExceeded`     | a stopped persistent spot instance still holds quota        | cancel the old request, terminate the old instance. or raise the quota                        |
+| `MaxSpotInstanceCountExceeded`     | running spot instances fill the vcpu quota. a stopped spot instance showed 0 vcpu in the `AWS/Usage` `G/Spot` metric (verified 2026-12-14 by `aws cloudwatch get-metric-statistics`). whether a stopped instance blocks a launch is untested | cancel the old request, terminate the old instance. or raise the quota                        |
 | `UnsupportedOperation` on resize   | spot instances cannot change type                           | launch a new instance of the right size, then remove the old one (below)                      |
 | `up` waits, ssm never comes online | the instance started, but the agent has not registered yet  | wait for `PingStatus` `Online`. a fresh `g5.xlarge` takes about 25 s                          |
 
