@@ -21,6 +21,7 @@ other instances in both accounts belong to other projects. no gpu instance of th
 | 2026-12-14 | item 1: `docs/assets/rain-wave.webp` from 1093074 to 256020 bytes (24 frames, 3.2 s loop, alpha quality 60), `bin/shrink-webp`, rain guide updated. local only, no ec2 | public repo | item 2 to 6 |
 | 2026-12-14 | item 2: g6.xlarge spot run in jitsi us-west-2b. vulkan probe 13 s, optix frame 12 s, rain 433 s (peak 3456 mb), fiona 277 s (peak 2164 mb), all exit 0. probe engine name fixed to `BLENDER_EEVEE`. `examples/measure/measure.sh`. spot.md quota row relabeled | public repo | items 3 to 6 |
 | 2026-12-14 | #10: `docs/infrastructure-as-code.md` records the validator results, the spot block in both templates. no deploy | public repo | #9, #8 |
+| 2026-12-14 | readme opening, scope.md opening rewritten to say what the repo does. github about text rewritten. readme spot row matches spot.md | public repo | #9, #8 |
 
 ## cleanup
 

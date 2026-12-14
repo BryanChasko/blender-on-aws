@@ -1,13 +1,8 @@
 # blender on aws
 
-run blender headless on one amazon ec2 gpu instance. aws systems manager carries every command. amazon s3 carries
-every file. the instance has no ssh, no key pair, no open port.
-
-this repo fits one person or one agent running batch jobs: exports, short renders, character loops. this repo is
-not a render farm. for queues with fleets, use [aws deadline cloud](https://aws.amazon.com/deadline-cloud/).
-[docs/scope.md](docs/scope.md) lists what this repo covers, plus what to use for everything else.
-
-status: experimental, one maintainer, no releases. pin a commit.
+render with blender on an amazon ec2 gpu instance. the steps below launch the instance, send a scene, render on
+the gpu, then copy the frames back. commands go through aws systems manager, files through amazon s3, so the
+instance needs no ssh key, no open port.
 
 <table>
   <tr>
@@ -107,7 +102,7 @@ instance again.
 | event                                  | action                                                                 |
 | -------------------------------------- | ---------------------------------------------------------------------- |
 | `InsufficientInstanceCapacity`         | retry in a few minutes, or launch in a subnet in another zone          |
-| `MaxSpotInstanceCountExceeded`         | a stopped spot instance still holds quota: cancel the old request, terminate the old instance |
+| `MaxSpotInstanceCountExceeded`         | running spot instances fill the vcpu quota: stop or remove one first   |
 | the instance type is wrong             | launch a new instance. spot instances cannot change type               |
 | removing an instance                   | cancel the spot request first, then terminate                          |
 | a session ends                         | `down`. a user stop also keeps the spot request from restarting the instance |
