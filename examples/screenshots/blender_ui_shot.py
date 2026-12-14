@@ -30,7 +30,7 @@ def args():
     p = argparse.ArgumentParser()
     p.add_argument("--out", required=True)
     p.add_argument("--rig", default="")
-    p.add_argument("--spec", default="", help="a pose_loop.py spec: the spec props, base rotations and camera are used")
+    p.add_argument("--spec", default="", help="a pose_loop.py spec: uses the spec props, base rotations, camera")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
 
 

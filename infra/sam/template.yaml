@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  stop-idle-instance: stops one existing blender gpu instance when no blender process runs and the gpu is idle.
+  stop-idle-instance: stops one existing blender gpu instance when no blender process runs with the gpu idle.
   checks every 15 minutes over ssm send-command. the instance must already exist (see infra/cloudformation or infra/cdk).
 
 Parameters:

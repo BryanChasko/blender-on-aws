@@ -39,7 +39,7 @@ def decide(status, stdout):
         return False, "blender state missing from output, keep running"
     if fields.get("gpu") != "0":
         return False, f"gpu utilization is {fields.get('gpu', '')!r}, keep running"
-    return True, "no blender process and gpu at 0 percent"
+    return True, "no blender process, gpu at 0 percent"
 
 
 def wait_for_invocation(command_id, instance_id, sleep=time.sleep):

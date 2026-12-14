@@ -4,7 +4,7 @@
     check-words <file>...
 
 markdown files: every line outside fenced code blocks and inline code spans. other files: comment lines (#, //)
-and the text of python docstrings. code itself is not checked, so a python `and` operator passes. "bounding box"
+the text of python docstrings, yaml description blocks, plus double-quoted message strings in scripts. code itself is not checked, so a python `and` operator passes. "bounding box"
 is the geometry term and passes, as does the service name "aws identity and access management". why: the house style writes the subject out ("the instance", "the script")
 instead of a pronoun, and lists items with commas instead of "and".
 """
@@ -12,7 +12,7 @@ import re
 import sys
 
 BANNED = re.compile(r"\b(and|you|your|it|its|box|boxes)\b", re.IGNORECASE)
-ALLOWED = re.compile(r"bounding box|thank-you|identity and access management", re.IGNORECASE)
+ALLOWED = re.compile(r"bounding box|thank-you|identity and( access management|$)", re.IGNORECASE)
 INLINE_CODE = re.compile(r"`[^`]*`")
 LINK_TARGET = re.compile(r"\]\([^)]*\)|https?://\S+|<[^>]+>")
 
@@ -29,6 +29,7 @@ def prose_lines(path):
                 yield n, line
         return
     in_doc = False
+    block = False
     for n, line in enumerate(text, 1):
         s = line.strip()
         if path.endswith(".py") and s.count('"""') == 1:
@@ -43,6 +44,16 @@ def prose_lines(path):
             yield n, s
         elif re.match(r"^(Description|description):", s) or "description: '" in s:
             yield n, s
+            block = s.endswith(">") or s.endswith("|")
+            continue
+        elif path.endswith((".yaml", ".yml")) and block and line.startswith("  ") and ":" not in s:
+            yield n, s
+            continue
+        elif path.endswith((".sh", ".py")) or "/bin/" in path or path.startswith("bin/"):
+            for lit in re.findall(r'"([^"]*)"', s):
+                if len(lit) >= 12 and " " in lit and not re.search(r"[$\\/=%{}<>]|^-", lit):
+                    yield n, lit
+        block = False
 
 
 bad = 0

@@ -1,8 +1,8 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  one blender gpu instance, the same design as provision/launch.sh: instance role and profile, a launch template
+  one blender gpu instance, the same design as provision/launch.sh: instance role, instance profile, a launch template
   (ssm ami, 100 gb gp3 root, imdsv2, user data from provision/user-data.sh, spot or on-demand), one instance
-  in the given subnet, and the narrow driver policy from iam/driver-policy.json. no key pair, no inbound rules.
+  in the given subnet, the narrow driver policy from iam/driver-policy.json. no key pair, no inbound rules.
 
 Parameters:
   InstanceName:
