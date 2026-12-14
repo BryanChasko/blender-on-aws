@@ -1,7 +1,7 @@
 """stop an idle blender gpu instance.
 
 one scheduled run: if the instance is running, send one shell command over ssm that reports whether a blender
-process runs and the gpu utilization. stop the instance only when no blender process runs and the gpu is at 0 percent.
+process runs, plus the gpu utilization. stop the instance only when no blender process runs with the gpu at 0 percent.
 any other answer (a failed command, no nvidia-smi on a cpu instance, a missing field) keeps the instance running.
 """
 import os
@@ -13,8 +13,8 @@ ssm = boto3.client("ssm")
 ec2 = boto3.client("ec2")
 
 # "[b]lender -b" matches a blender process but not this command line, because the shell that runs this text
-# carries the literal "[b]lender -b" and the regex needs "blender -b". a plain "blender -b" pattern would match
-# the ssm shell itself and the instance would never go idle.
+# carries the literal "[b]lender -b", while the regex needs "blender -b". a plain "blender -b" pattern would match
+# the ssm shell itself, so the instance would never go idle.
 SHELL_COMMAND = (
     'if pgrep -f "[b]lender -b" >/dev/null; then echo blender=running; else echo blender=idle; fi; '
     "echo gpu=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -n 1)"

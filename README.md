@@ -1,10 +1,11 @@
 # blender on aws
 
-a procedure for running blender headless on one amazon ec2 gpu instance. aws systems manager carries the
-commands, amazon s3 carries the files. the instance has no ssh, no key pair and no open port. the procedure suits
-one person or one agent running batch jobs: exports, short renders, character loops. this repo is not a render
-farm: for queues and fleets, use [aws deadline cloud](https://aws.amazon.com/deadline-cloud/).
-[docs/scope.md](docs/scope.md) lists what this repo covers and what the repo leaves out.
+run blender headless on one amazon ec2 gpu instance. aws systems manager carries every command. amazon s3 carries
+every file. the instance has no ssh, no key pair, no open port.
+
+this repo fits one person or one agent running batch jobs: exports, short renders, character loops. this repo is
+not a render farm. for queues with fleets, use [aws deadline cloud](https://aws.amazon.com/deadline-cloud/).
+[docs/scope.md](docs/scope.md) lists what this repo covers, plus what to use for everything else.
 
 status: experimental, one maintainer, no releases. pin a commit.
 
@@ -28,7 +29,7 @@ status: experimental, one maintainer, no releases. pin a commit.
   </tr>
 </table>
 
-each loop renders on a `g5.2xlarge` with cycles on optix. each guide lists the input files and the one command
+every loop renders on a `g5.2xlarge` with cycles on optix. each guide lists the input files with the one command
 that reproduces the loop.
 
 ## <img src="docs/assets/banner-choose.webp" height="56" alt="1. choose an instance">
@@ -40,26 +41,27 @@ that reproduces the loop.
 | glb export, bake checks, tests, small cycles jobs                    | `t3.large` or `c7a.2xlarge`, no gpu | cycles cpu                       |
 | eevee or workbench without a gpu                                     | none                                | mesa software opengl, about 170 times slower |
 
-take `g5.2xlarge` when unsure. a spot instance cannot change type later, and mayu's render rig needs 21.9 gb of
-ram. ec2 offers no amd gpu instance for this work: `g4ad` is retired. cpu instances:
+take `g5.2xlarge` when unsure. a spot instance cannot change type later. mayu's render rig needs 21.9 gb of ram.
+ec2 offers no amd gpu instance for this work: `g4ad` is retired. cpu instances:
 [docs/cpu-instances.md](docs/cpu-instances.md).
 
 ## <img src="docs/assets/banner-provision.webp" height="56" alt="2. provision">
 
 an admin role runs these steps once:
 
-1. check the spot quota and pick a subnet with a route out:
-   [docs/provision-gpu-instance.md](docs/provision-gpu-instance.md).
-2. launch the instance with the script, or deploy the aws cloudformation or aws cdk stack under [`infra/`](infra):
+1. check the spot quota. pick a subnet with a route out: [docs/provision-gpu-instance.md](docs/provision-gpu-instance.md).
+2. launch the instance with the script, or deploy the aws cloudformation stack or the aws cdk stack under
+   [`infra/`](infra):
 
    ```bash
    provision/launch.sh <admin-profile> us-west-2 <subnet-id> <instance-profile-name> g5.2xlarge blender-ec2
    ```
 
-3. wait for first boot: the user data installs blender 5.2 lts and renders a gpu probe in about 2.5 minutes.
-4. give each operator role [`iam/driver-policy.json`](iam/driver-policy.json). the policy allows start, stop and
-   run-command on instances tagged `gpu-pool=true`, plus get and put on one s3 prefix.
-   [docs/restricted-session.md](docs/restricted-session.md) explains the split between admin and operator.
+3. wait for first boot. the user data installs blender 5.2 lts, then renders a gpu probe. first boot takes about
+   2.5 minutes.
+4. give each operator role [`iam/driver-policy.json`](iam/driver-policy.json). the policy allows start, stop,
+   run-command on instances tagged `gpu-pool=true`, plus get, put on one s3 prefix. nothing else.
+   [docs/restricted-session.md](docs/restricted-session.md) explains the admin-operator split.
 
 ## <img src="docs/assets/banner-run.webp" height="56" alt="3. run a job">
 
@@ -67,7 +69,7 @@ an admin role runs these steps once:
 export BLENDER_EC2_INSTANCE_ID=<instance-id> BLENDER_EC2_BUCKET=<bucket> \
   BLENDER_EC2_PROFILE=<profile> BLENDER_EC2_REGION=us-west-2
 bin/blender-ec2 up                                  # start the instance, wait for ssm
-bin/blender-ec2 status                              # READY line and gpu use
+bin/blender-ec2 status                              # READY line, gpu use
 bin/blender-ec2 put demo ./scenes                   # folder -> s3 as job "demo"
 bin/blender-ec2 run demo '$BLENDER -P in/render.py -- --out out/'
 bin/blender-ec2 get demo ./out                      # out/ back from s3
@@ -75,11 +77,11 @@ bin/blender-ec2 down                                # stop the instance; the dis
 ```
 
 `$BLENDER` expands to `env -u DISPLAY blender -b --factory-startup --gpu-backend vulkan --python-exit-code 1`.
-the backend flag covers eevee and workbench only. cycles selects optix in the job script. a wrong setting renders
-on the cpu with no error, so probe every new instance: [docs/gpu-rendering.md](docs/gpu-rendering.md).
+the backend flag covers eevee, workbench, the interface. cycles selects optix in the job script. a wrong setting
+renders on the cpu with no error. probe every new instance: [docs/gpu-rendering.md](docs/gpu-rendering.md).
 
-[`bin/pack-webp`](bin/pack-webp) packs frames on the instance before they cross the network: mayu's 48 frames
-leave as one 221 kb animated webp. the ssm loop, the output limits and the timeouts:
+[`bin/pack-webp`](bin/pack-webp) packs frames on the instance before the frames cross the network. mayu's 48
+frames leave as one 221 kb animated webp. the ssm loop, output limits, timeouts:
 [docs/drive-over-ssm.md](docs/drive-over-ssm.md).
 
 <table>
@@ -99,7 +101,7 @@ leave as one 221 kb animated webp. the ssm loop, the output limits and the timeo
 
 ## <img src="docs/assets/banner-spot.webp" height="56" alt="4. use spot">
 
-the launch script requests persistent spot that stops on interruption. the disk survives, and `up` starts the
+the launch script requests persistent spot that stops on interruption. the disk survives. `up` starts the
 instance again.
 
 | event                                  | action                                                                 |
@@ -111,7 +113,7 @@ instance again.
 | a session ends                         | `down`. a user stop also keeps the spot request from restarting the instance |
 
 `MARKET=ondemand` skips the capacity wait at a higher hourly price. reserve on-demand for deadlines.
-[docs/spot.md](docs/spot.md) has the full procedure.
+[docs/spot.md](docs/spot.md) holds the full procedure.
 
 ## <img src="docs/assets/banner-automate.webp" height="56" alt="5. automate">
 
@@ -124,8 +126,8 @@ instance again.
 | aws mcp server           | the same calls from a coding agent through `aws___run_script`             | [docs/aws-mcp.md](docs/aws-mcp.md)                                               |
 
 `make iac` validates the three templates offline: cfn-lint, `sam validate --lint`, `sam build` with the function
-tests, and `cdk synth`. deploy and delete commands: [docs/infrastructure-as-code.md](docs/infrastructure-as-code.md).
-api calls and iam actions: [docs/aws-api.md](docs/aws-api.md).
+tests, `cdk synth`. deploy commands, delete commands: [docs/infrastructure-as-code.md](docs/infrastructure-as-code.md).
+api calls with the matching iam actions: [docs/aws-api.md](docs/aws-api.md).
 
 ```json
 {
@@ -139,16 +141,16 @@ api calls and iam actions: [docs/aws-api.md](docs/aws-api.md).
 }
 ```
 
-attach only the driver policy to the role behind that profile. the agent can then start, render and stop, and
+attach only the driver policy to the role behind that profile. the agent can then start, render, stop. the agent
 cannot launch, resize or terminate an instance.
 
 ## <img src="docs/assets/banner-architecture.webp" height="56" alt="architecture">
 
-<img src="docs/assets/architecture.svg" width="100%" alt="architecture: an operator session drives one ec2 gpu instance in a public subnet through aws systems manager and amazon s3, with iam keeping the two roles apart">
+<img src="docs/assets/architecture.svg" width="100%" alt="architecture: an operator session drives one ec2 gpu instance in a public subnet through aws systems manager with amazon s3, iam keeping the two roles apart">
 
-one amazon ec2 instance in a public subnet with no inbound rules. aws systems manager carries the commands,
-amazon s3 carries the files, and iam keeps the driver role and the instance role apart. the numbered arrows:
-[docs/architecture.md](docs/architecture.md). a private subnet needs vpc endpoints and a pre-built image:
+one amazon ec2 instance sits in a public subnet with no inbound rules. aws systems manager carries the commands.
+amazon s3 carries the files. iam keeps the driver role apart from the instance role. the numbered arrows:
+[docs/architecture.md](docs/architecture.md). a private subnet needs vpc endpoints plus a pre-built image:
 [docs/scope.md](docs/scope.md#a-private-subnet).
 
 ## <img src="docs/assets/banner-examples.webp" height="56" alt="examples">
@@ -156,9 +158,9 @@ amazon s3 carries the files, and iam keeps the driver role and the instance role
 | example                                                        | shows                                                                    |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | [`examples/pose-loop`](examples/pose-loop)                     | pose a production rig through the rig controls, loop the pose, ground the character in an hdri |
-| [`examples/sumerian-host`](examples/sumerian-host)             | play amazon sumerian host clips and gestures the way the hosts engine does |
-| [`examples/asl-sign`](examples/asl-sign)                       | export an asl sign from [blender-asl-cheremes-public](https://github.com/BryanChasko/blender-asl-cheremes-public) and play the sign on a host |
-| [`examples/open-blend`](examples/open-blend)                   | fetch a free character file and render the file                          |
+| [`examples/sumerian-host`](examples/sumerian-host)             | play amazon sumerian host clips, gestures the way the hosts engine does  |
+| [`examples/asl-sign`](examples/asl-sign)                       | export an asl sign from [blender-asl-cheremes-public](https://github.com/BryanChasko/blender-asl-cheremes-public), play the sign on a host |
+| [`examples/open-blend`](examples/open-blend)                   | fetch a free character file, render the file                             |
 | [`examples/banners`](examples/banners)                         | the section banners on this page                                         |
 | [`examples/screenshots`](examples/screenshots)                 | capture the blender interface on an instance with no monitor             |
 | [`examples/aws-api`](examples/aws-api)                         | the boto3 driver                                                         |
@@ -170,36 +172,36 @@ free assets with licenses: [docs/assets.md](docs/assets.md). comfyui on the same
 
 the instance:
 
-- probe the gpu on every new instance and every new image. a misconfigured render falls back to the cpu or to
+- probe the gpu on every new instance, every new image. a misconfigured render falls back to the cpu or to
   software opengl with no error.
 - size ram for render-time subdivision, not for the viewport. mayu's surface-deform target grows from 99,152 to
-  396,608 polygons at render time, and the file peaks at 21.9 gb.
+  396,608 polygons at render time. the file peaks at 21.9 gb.
 - `TimedOut` from ssm does not stop the process. check `status` before the next job.
 - keep caches under `/root/jobs`. a full root disk breaks ssm, even `echo`.
-- move one tarball each way on one prefix. get and put are the only s3 actions either role needs.
+- move one tarball each way on one prefix. get, put are the only s3 actions either role needs.
 
 posing:
 
-- pose through the rig controls. production rigs open in the rest pose: switch the arms to fk on the rig's
+- pose through the rig controls. production rigs open in the rest pose. switch the arms to fk on the rig's
   properties bone, then key the fk bones.
-- find each bone's rotation axis with four test stills before posing. left and right sides are often mirrored.
+- find each bone's rotation axis with four test stills before posing. the left side often mirrors the right.
 - play gestures the way the source engine does. sumerian host gestures are additive over the idle.
-- keep the camera still and move the character. loop on `sin(2 pi (cycles t / frames + phase))` for a seamless
-  loop, and check stills at the quarter points of a cycle, not at the zero crossings.
+- keep the camera still. move the character instead.
+- loop on `sin(2 pi (cycles t / frames + phase))` for a seamless loop. check stills at the quarter points of a
+  cycle, not at the zero crossings.
 - check the silhouette. a costume can hide a limb: mayu's poncho covers hanging arms.
 
 images:
 
 - webp first, then gif, then png, never jpg. pack frames on the instance.
-- render characters on a transparent film with a shadow catcher. a transparent loop sits on github's light and
-  dark themes.
-- to stand a character in a photo, project the hdri onto a floor at the photo's capture height, render that plate
-  once, render the character on transparent film, then composite on the instance.
+- render characters on a transparent film with a shadow catcher. a transparent loop sits on both github themes.
+- to stand a character in a photo, project the hdri onto a floor at the photo's capture height. render that plate
+  once. render the character on transparent film. composite on the instance.
 - 48 frames at 66 ms makes a smooth loop. drop to every third source frame before dropping resolution.
 
 assets:
 
 - open production rigs with `--enable-autoexec`. the rig scripts build drivers at load.
-- fetch the sumerian hosts assets from `raw.githubusercontent.com`. the assets are plain git blobs, and
+- fetch the sumerian hosts assets from `raw.githubusercontent.com`. the assets are plain git blobs.
   `media.githubusercontent.com` returns 404 for them.
-- credit each asset the way the asset page asks, and keep cc-by-nc-4.0 assets out of paid work.
+- credit each asset the way the asset page asks. keep cc-by-nc-4.0 assets out of paid work.

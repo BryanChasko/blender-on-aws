@@ -9,7 +9,7 @@ Parameters:
     Type: String
     AllowedPattern: "^i-[0-9a-f]{8,17}$"
     ConstraintDescription: must be an ec2 instance id, for example i-00000000.
-    Description: the blender instance to check and stop.
+    Description: the blender instance to check, then stop when idle.
 
 Resources:
   StopIdleInstanceFunction:

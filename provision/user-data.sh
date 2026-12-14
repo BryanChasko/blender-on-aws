@@ -1,8 +1,9 @@
 #!/bin/bash
 # first-boot install for a blender instance on amazon linux 2023: the deep learning base oss nvidia driver ami for a gpu
 # instance, or the plain amazon linux 2023 ami for a cpu instance.
-# installs blender 5.2 lts under /opt, the x11 and gl libraries blender links against (no x server), the vulkan
-# loader and tools, then renders one probe frame on the gpu and writes the result to /root/blender-ec2-ready.
+# installs blender 5.2 lts under /opt, the x11 libraries, the gl libraries blender links against (no x server),
+# the vulkan loader, the vulkan tools. then renders one probe frame on the gpu, writing the result to
+# /root/blender-ec2-ready.
 # cloud-init runs this as root once. the log is /var/log/blender-ec2-setup.log.
 set -euo pipefail
 exec > >(tee -a /var/log/blender-ec2-setup.log) 2>&1
@@ -13,7 +14,7 @@ BLENDER_DIR="/opt/blender-${BLENDER_VERSION}-linux-x64"
 
 echo "setup start $(date -u +%FT%TZ)"
 
-# libraries blender needs at load time even in background mode, plus the vulkan loader and tools.
+# libraries blender needs at load time even in background mode, plus the vulkan loader, the vulkan tools.
 dnf install -y --setopt=install_weak_deps=False \
   libXi libXxf86vm libXfixes libXrender libXrandr libXinerama libXcursor libSM libICE libxkbcommon \
   mesa-libGL mesa-libEGL libglvnd-glx libglvnd-egl vulkan-loader vulkan-tools libwebp-tools xz tar git
@@ -38,7 +39,7 @@ EOF
 
 export HOME=/root XDG_RUNTIME_DIR=/root/xdg
 if ! command -v nvidia-smi >/dev/null 2>&1; then
-  # cpu instance: no gpu probe. one small cycles cpu frame proves blender loads and renders.
+  # cpu instance: no gpu probe. one small cycles cpu frame proves blender loads, then renders.
   start=$(date +%s)
   /usr/local/bin/blender -b --factory-startup --python-exit-code 1 --python-expr "import bpy; s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=16; s.render.resolution_x=320; s.render.resolution_y=180; s.render.filepath='/root/probe.png'; bpy.ops.render.render(write_still=True)"
   echo "READY cpu blender=${BLENDER_VERSION} probe_seconds=$(($(date +%s) - start)) cores=$(nproc)" | tee /root/blender-ec2-ready

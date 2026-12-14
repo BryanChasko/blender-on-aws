@@ -1,6 +1,6 @@
 #!/bin/bash
 # one-time launch of a persistent spot blender gpu instance. run this script with an admin role, once.
-# after this, day-to-day work only needs start, stop and ssm send-command (see bin/blender-ec2).
+# after this, day-to-day work only needs start, stop, ssm send-command (see bin/blender-ec2).
 #
 #   provision/launch.sh <profile> <region> <subnet-id> <instance-profile-name> [instance-type] [name]
 #
@@ -9,7 +9,7 @@
 # AMI_PARAM=/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64. env AMI=<ami-id> skips the
 # parameter lookup, for roles without ssm:GetParameter. env PROJECT sets the Project tag (default blender-on-aws),
 # for roles whose RunInstances allow names a required tag value. the subnet must give the instance a route out (a default subnet with a public
-# ip, or a private subnet with nat) so first boot can download blender. no key pair and no inbound rules: the instance is
+# ip, or a private subnet with nat) so first boot can download blender. no key pair, no inbound rules: the instance is
 # reached only through ssm.
 set -euo pipefail
 

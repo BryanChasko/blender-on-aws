@@ -5,14 +5,14 @@
 
 markdown files: every line outside fenced code blocks and inline code spans. other files: comment lines (#, //)
 and the text of python docstrings. code itself is not checked, so a python `and` operator passes. "bounding box"
-is the geometry term and passes. why: the house style writes the subject out ("the instance", "the script")
+is the geometry term and passes, as does the service name "aws identity and access management". why: the house style writes the subject out ("the instance", "the script")
 instead of a pronoun, and lists items with commas instead of "and".
 """
 import re
 import sys
 
 BANNED = re.compile(r"\b(and|you|your|it|its|box|boxes)\b", re.IGNORECASE)
-ALLOWED = re.compile(r"bounding box|thank-you", re.IGNORECASE)
+ALLOWED = re.compile(r"bounding box|thank-you|identity and access management", re.IGNORECASE)
 INLINE_CODE = re.compile(r"`[^`]*`")
 LINK_TARGET = re.compile(r"\]\([^)]*\)|https?://\S+|<[^>]+>")
 

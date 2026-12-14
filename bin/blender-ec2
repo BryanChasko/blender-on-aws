@@ -1,26 +1,26 @@
 #!/bin/bash
-# drive one blender gpu instance over ssm and s3. no ssh, no key pairs, no inbound ports.
+# drive one blender gpu instance over ssm, s3. no ssh, no key pairs, no inbound ports.
 #
-#   blender-ec2 up                       start the instance and wait until ssm answers
+#   blender-ec2 up                       start the instance, wait until ssm answers
 #   blender-ec2 status                   instance state, setup result, gpu use
 #   blender-ec2 put <job> <local-dir>    tar a folder, upload the tarball to s3 as the job input
 #   blender-ec2 run <job> '<command>' [timeout-seconds]
 #                                        run a command on the instance in /root/jobs/<job>. inputs are in in/,
 #                                        write outputs to out/. $BLENDER is the vulkan headless command
 #   blender-ec2 get <job> <local-dir>    download the job out/ tarball from s3, unpack the tarball
-#   blender-ec2 down                     stop the instance. the disk and the installed blender stay
+#   blender-ec2 down                     stop the instance. the disk keeps the installed blender
 #
 # config, all required except BLENDER_EC2_PREFIX:
 #   BLENDER_EC2_INSTANCE_ID       instance id
-#   BLENDER_EC2_BUCKET   bucket the instance role and the operator role can both read and write
+#   BLENDER_EC2_BUCKET   bucket shared by the instance role with the operator role (get, put)
 #   BLENDER_EC2_PROFILE  aws cli profile for the operator calls
 #   BLENDER_EC2_REGION   region of the instance
 #   BLENDER_EC2_BUCKET_REGION  region of the bucket (defaults to BLENDER_EC2_REGION)
 #   BLENDER_EC2_S3_PROFILE     profile for the s3 calls when another role owns the bucket (defaults to BLENDER_EC2_PROFILE)
 #   BLENDER_EC2_PREFIX   key prefix inside the bucket (default blender-ec2)
 #
-# files move as one tarball per direction (<prefix>/<job>/in.tar.gz and out.tar.gz), so both roles need only
-# s3:GetObject and s3:PutObject on that prefix. no list and no delete permission is needed.
+# files move as one tarball per direction (<prefix>/<job>/in.tar.gz, out.tar.gz), so both roles need only
+# s3:GetObject, s3:PutObject on that prefix. no list permission, no delete permission.
 set -euo pipefail
 
 usage() { sed -n '2,20p' "$0"; exit 2; }

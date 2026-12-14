@@ -1,15 +1,15 @@
 # render on the gpu, headless
 
 blender has two separate gpu paths. pick the flags for the renderer the job uses, then prove the gpu does the
-work. a wrong flag never errors: blender falls back to the cpu or to mesa's software opengl and keeps going.
+work. a wrong flag never errors: blender falls back to the cpu or to mesa's software opengl, then keeps going.
 
 | renderer                  | gpu api on nvidia                  | selected with                                                                  | wrong setup gives            |
 | ------------------------- | ---------------------------------- | ------------------------------------------------------------------------------ | ---------------------------- |
-| cycles                    | optix (or cuda)                    | `scene.cycles.device = "GPU"` and the optix device enabled in preferences, or `-- --cycles-device OPTIX` after the blender arguments | a cpu render                 |
-| eevee, workbench, the ui  | blender's gpu backend: vulkan or opengl | `--gpu-backend vulkan` and no `DISPLAY`                                   | mesa software opengl         |
+| cycles                    | optix (or cuda)                    | `scene.cycles.device = "GPU"` with the optix device enabled in preferences, or `-- --cycles-device OPTIX` after the blender arguments | a cpu render                 |
+| eevee, workbench, the ui  | blender's gpu backend: vulkan or opengl | `--gpu-backend vulkan`, no `DISPLAY`                                      | mesa software opengl         |
 
-`--gpu-backend` has no effect on cycles. `--cycles-device` has no effect on eevee. a job that renders with both
-needs both.
+`--gpu-backend` has no effect on cycles. `--cycles-device` has no effect on eevee. a job that renders with both engines
+needs both flags.
 
 ## the command
 
@@ -21,10 +21,10 @@ env -u DISPLAY blender -b --factory-startup --gpu-backend vulkan --python-exit-c
 
 | flag                    | why                                                                                     |
 | ----------------------- | --------------------------------------------------------------------------------------- |
-| `env -u DISPLAY`        | a stray `DISPLAY` from the ssm or cloud-init environment sends eevee to x and mesa      |
+| `env -u DISPLAY`        | a stray `DISPLAY` from the ssm or cloud-init environment sends eevee to x, then mesa    |
 | `-b`                    | background, no window                                                                   |
-| `--factory-startup`     | ignore user prefs and addons, so every run starts from the same state                   |
-| `--gpu-backend vulkan`  | eevee and workbench open the gpu through the nvidia vulkan driver                       |
+| `--factory-startup`     | ignore user prefs, addons, so every run   starts from the same state                   |
+| `--gpu-backend vulkan`  | eevee, workbench open the gpu through the nvidia vulkan driver                          |
 | `--python-exit-code 1`  | a python exception exits non-zero, so `ssm send-command` reports the job as failed       |
 
 for cycles, set the device in the job script. this is what every script in `examples/` does:
@@ -46,10 +46,10 @@ export XDG_RUNTIME_DIR=/root/xdg
 mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
 ```
 
-ssm runs commands as root with no `HOME`, and blender needs `HOME` for the blender config. without `XDG_RUNTIME_DIR` some
+ssm runs commands as root with no `HOME`. blender needs `HOME` for the blender config. without `XDG_RUNTIME_DIR` some
 vulkan paths log warnings. `bin/blender-ec2 run` sets both before the job command.
 
-## prove the gpu path on every new instance and every new image
+## prove the gpu path on every new instance, every new image
 
 render one frame while sampling the gpu:
 
@@ -60,12 +60,12 @@ env -u DISPLAY blender -b --factory-startup --gpu-backend vulkan \
 wait
 ```
 
-- pass: at least one sample above 0% and a few hundred mib used.
-- fail: every sample at 0% and 1 mib. check `DISPLAY`, then `vulkaninfo --summary` for an nvidia device.
-- for cycles, sample `nvidia-smi` the same way around a cycles render, and print
+- pass: at least one sample above 0%, a few hundred mib used.
+- fail: every sample at 0%, 1 mib used. check `DISPLAY`, then `vulkaninfo --summary` for an nvidia device.
+- for cycles, sample `nvidia-smi` the same way around a cycles render. print
   `[(d.name, d.type, d.use) for d in prefs.devices]` in the job so the log shows which device rendered.
 
-`provision/user-data.sh` runs the eevee probe at first boot and writes `READY` or `PROBE_FAILED`, which
+`provision/user-data.sh` runs the eevee probe at first boot, then writes `READY` or `PROBE_FAILED`, which
 `bin/blender-ec2 status` prints.
 
 ## measurements behind the eevee rule
@@ -74,13 +74,13 @@ one `g5.xlarge` (nvidia a10g, 24 gb), blender 5.2.5, amazon linux 2023, 2026-12.
 
 | setup                                   | result                                                            |
 | --------------------------------------- | ----------------------------------------------------------------- |
-| `xvfb-run blender -b ...`               | 7 eevee tiles in 27 minutes. `nvidia-smi` at 0% and 1 mib          |
+| `xvfb-run blender -b ...`               | 7 eevee tiles in 27 minutes. `nvidia-smi` at 0%, 1 mib             |
 | `blender -b ...`, no display, default   | an empty scene in 27.7 s, shader compile included                 |
 | `blender -b --gpu-backend vulkan ...`   | 11 tiles in 13 s, the gpu busy the whole time                     |
 
 the vulkan tiles match the opengl tiles pixel for pixel (mean absolute difference 0.0). the backend changes the
-speed and nothing else.
+speed, nothing else.
 
-xvfb gives blender a display, blender opens an opengl context on that display, and the context is mesa's software renderer
+xvfb gives blender a display, blender opens an opengl context on that display. the context is mesa's software renderer
 (llvmpipe), not the nvidia driver. use xvfb only for interface screenshots
 ([`examples/screenshots`](../examples/screenshots)), never for renders.

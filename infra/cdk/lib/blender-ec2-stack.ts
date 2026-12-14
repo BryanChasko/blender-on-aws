@@ -1,4 +1,4 @@
-// one blender gpu instance, the same design as provision/launch.sh and the cloudformation sample in
+// one blender gpu instance, the same design as provision/launch.sh, the cloudformation sample in
 // infra/cloudformation/blender-ec2.yaml. parameter names match that template, except the image: cdk resolves the
 // ssm parameter in code, so the stack has no ImageId parameter.
 import * as fs from 'fs';
@@ -12,7 +12,7 @@ const AMI_PARAMETER =
   '/aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-amazon-linux-2023/latest/ami-id';
 
 // infra/cdk/lib -> repo root. the files are read at synth time, so the instance runs the same first-boot script
-// and the driver policy matches iam/driver-policy.json.
+// with a driver policy that matches iam/driver-policy.json.
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 
 export class BlenderEc2Stack extends cdk.Stack {
@@ -22,18 +22,18 @@ export class BlenderEc2Stack extends cdk.Stack {
     const instanceName = new cdk.CfnParameter(this, 'InstanceName', {
       type: 'String',
       default: 'blender-ec2',
-      description: 'value of the Name tag on the instance and the root volume.',
+      description: 'value of the Name tag on the instance, the root volume.',
     });
     const projectTag = new cdk.CfnParameter(this, 'ProjectTag', {
       type: 'String',
       default: 'blender-on-aws',
-      description: 'value of the Project tag on the instance and the root volume.',
+      description: 'value of the Project tag on the instance, the root volume.',
     });
     const bucketName = new cdk.CfnParameter(this, 'BucketName', {
       type: 'String',
       allowedPattern: '^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$',
       constraintDescription: 'must be a lowercase s3 bucket name.',
-      description: 'bucket the instance and the driver role read and write under blender-ec2/.',
+      description: 'bucket shared by the instance role with the driver role (get, put) under blender-ec2/.',
     });
     const subnetId = new cdk.CfnParameter(this, 'SubnetId', {
       type: 'AWS::EC2::Subnet::Id',
@@ -56,7 +56,7 @@ export class BlenderEc2Stack extends cdk.Stack {
       expression: cdk.Fn.conditionEquals(marketType.valueAsString, 'spot'),
     });
 
-    // the instance role: ssm for send-command, and s3 on one prefix for the job tarballs.
+    // the instance role: ssm for send-command, s3 on one prefix for the job tarballs.
     const instanceRole = new iam.Role(this, 'BlenderInstanceRole', {
       assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com'),
       managedPolicies: [iam.ManagedPolicy.fromAwsManagedPolicyName('AmazonSSMManagedInstanceCore')],
@@ -84,7 +84,7 @@ export class BlenderEc2Stack extends cdk.Stack {
       .replace(/<account-id>/g, cdk.Aws.ACCOUNT_ID)
       .replace(/<bucket>/g, bucketName.valueAsString);
     const driverPolicy = new iam.ManagedPolicy(this, 'DriverPolicy', {
-      description: 'start, stop and send commands to instances tagged gpu-pool=true, and job tarball access.',
+      description: 'start, stop, send commands to instances tagged gpu-pool=true. job tarball access.',
       document: iam.PolicyDocument.fromJson(JSON.parse(driverJson)),
     });
 

@@ -174,7 +174,7 @@ def build(icons):
         lines(
             56,
             356,
-            ["every call names", "--profile and --region", "no ssh, no key pair"],
+            ["every call names", "--profile, --region", "no ssh, no key pair"],
             size=12,
         )
     )
@@ -241,7 +241,7 @@ def build(icons):
                 "prefix blender-ec2/<job>/",
                 "in.tar.gz: driver puts, instance gets",
                 "out.tar.gz: instance puts, driver gets",
-                "read and written by both sides",
+                "read, written by both sides",
             ],
             step=18,
             size=11,
@@ -275,7 +275,7 @@ def build(icons):
         )
     )
     parts.append(text(1056, 548, "schedule runs the lambda, which calls", size=11))
-    parts.append(text(1056, 562, "ssm and ec2 stop. an aws sam template", size=11))
+    parts.append(text(1056, 562, "ssm, then ec2 stop. an aws sam template", size=11))
     parts.append(text(1056, 576, "deploys the stopper (optional).", size=11))
 
     # iam, global, in the cloud group: two roles
@@ -304,7 +304,7 @@ def build(icons):
             656,
             [
                 "start, stop, send-command on tag gpu-pool=true",
-                "get and put on the s3 prefix",
+                "get, put on the s3 prefix",
             ],
             step=16,
             size=11,
@@ -316,7 +316,7 @@ def build(icons):
         lines(
             934,
             656,
-            ["AmazonSSMManagedInstanceCore", "get and put on the s3 prefix"],
+            ["AmazonSSMManagedInstanceCore", "get, put on the s3 prefix"],
             step=16,
             size=11,
         )
@@ -344,7 +344,7 @@ def build(icons):
         text(
             40,
             748,
-            "outbound only: ssm and s3 traffic leaves the instance over the subnet default route. nothing connects in: "
+            "outbound only: ssm, s3 traffic leaves the instance over the subnet default route. nothing connects in: "
             "no inbound rules, no key pair, no ssh.",
             size=13,
         )
@@ -361,7 +361,7 @@ def build(icons):
         f'role="img" aria-labelledby="title desc">'
         '<title id="title">blender on aws architecture</title>'
         '<desc id="desc">one gpu instance in a default vpc public subnet, driven over aws systems manager '
-        "and amazon s3 from a session, with iam roles and an optional stop schedule.</desc>"
+        "with amazon s3 from an operator session. iam roles keep the sides apart. an optional schedule stops the instance.</desc>"
     )
     return head + defs + "\n".join(parts) + "</svg>\n"
 
