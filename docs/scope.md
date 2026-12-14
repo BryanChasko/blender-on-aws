@@ -1,15 +1,13 @@
-# scope: what this repo covers, what to use instead
+# scope: what this repo covers, what to use for larger setups
 
-this repo is a procedure for one person or one agent driving one amazon ec2 gpu instance. the jobs are headless
-batches: exports, character loops, short renders. each job travels over aws systems manager with amazon s3. this
-repo is not a render farm. this repo is not a reference architecture. the repo is experimental, with one
-maintainer, no releases: pin a commit before depending on the repo.
+the docs drive one amazon ec2 gpu instance through aws systems manager, amazon s3. the table at the end points to
+the aws service for each larger setup: render queues, shared storage, private subnets.
 
 ## covered
 
 | area           | what the repo provides                                                                                   |
 | -------------- | -------------------------------------------------------------------------------------------------------- |
-| one gpu instance | `g5.xlarge` or `g5.2xlarge` (nvidia a10g), persistent spot or on-demand, launched by script or iac     |
+| one gpu instance | `g5.xlarge`, `g5.2xlarge` (nvidia a10g) or `g6.xlarge` (nvidia l4), persistent spot or on-demand, launched by script or iac     |
 | control        | `bin/blender-ec2` (aws cli), `examples/aws-api/instance.py` (boto3), or the aws mcp server from a coding agent |
 | renderers      | cycles on optix, eevee on vulkan, workbench on vulkan, cycles on a cpu instance. see [gpu-rendering.md](gpu-rendering.md) |
 | permissions    | an admin launches once. a narrow driver role starts, runs, stops tagged instances                        |
@@ -22,7 +20,7 @@ maintainer, no releases: pin a commit before depending on the repo.
 | many frames across many machines, job queues, retries per task, several artists | one instance runs one job at a time. no queue           | [aws deadline cloud](https://aws.amazon.com/deadline-cloud/): managed farms, queues, fleets, with a blender submitter |
 | shared asset storage, shared output storage                  | every job carries the job inputs in a tarball. outputs return the same way | amazon efs or amazon fsx mounted on the workers |
 | a private subnet with no internet route                      | the layout uses a public subnet. first boot downloads blender            | the steps below |
-| multi-gpu instances, `g6` (nvidia l4), `p` instances         | only the a10g on `g5` is measured                                        | measure first with the probe in [gpu-rendering.md](gpu-rendering.md) |
+| multi-gpu instances, larger `g6` sizes, `p` instances        | only `g5.xlarge`, `g5.2xlarge`, `g6.xlarge` are measured                 | measure first with the probe in [gpu-rendering.md](gpu-rendering.md) |
 | windows, or the blender interface over remote desktop        | linux only, headless only                                                | amazon dcv on a windows or linux gpu instance |
 | heavy simulation baking, compositing at scale, archviz       | the scripts run, but no example covers those jobs. nothing is measured   | the same `run` loop with a custom script, sized from a test job |
 
