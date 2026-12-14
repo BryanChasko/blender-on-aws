@@ -25,6 +25,7 @@ other instances in both accounts belong to other projects. no gpu instance of th
 | 2026-12-14 | #9: `docs/aws-mcp.md` run script rewritten for the sandbox (`call_boto3`, no `import boto3`), real tool output pasted | public repo | #8 |
 | 2026-12-14 | #8: `docs/restricted-session.md` gains a policy simulator check, the verified allow, deny table for the two bench roles. no instance launched | public repo | done: bench role widened (bryanchasko-bench pr 342), live run below |
 | 2026-12-14 | #8 live: a bench session ran launch, up, put, run, get, status, down, terminate on one t3.small on-demand, every step exit 0, about 3 minutes. `bin/blender-ec2 run` now samples ram once before the 2 s sleep, so short jobs print `peak_ram_mib` | public repo | none for #8 |
+| 2026-12-14 | #9 rest: the aws mcp start, send-command, stop script ran end to end through the hosted sandbox on a t3.small (55 s, every call success), output in `docs/aws-mcp.md` | public repo | none |
 
 ## cleanup
 
@@ -37,3 +38,4 @@ other instances in both accounts belong to other projects. no gpu instance of th
 - item 1: scratch frames in `.scratch/webp/` (gitignored, deleted). the 48 frame file is replaced by the 24 frame file, old copy stays in git history
 - item 2: the g6.xlarge spot instance (launched 2026-12-14 18:36, us-west-2b) stopped, spot request cancelled (exit 0), instance terminated (exit 0). s3 job objects under `run-blender/samples/` deleted, the prefix lists empty. about 25 minutes of g6 runtime
 - #8 live: the t3.small test instance terminated (describe-instances: terminated). the two benchtest tarballs deleted, `run-blender/` lists 0 objects. both bench sessions the driver opened ended (http 200)
+- #9 rest: the t3.small on-demand mcp test instance launched, stopped, terminated (exit 0). no spot request, no s3 objects
