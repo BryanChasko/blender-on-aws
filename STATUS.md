@@ -12,4 +12,4 @@
 - readme v2 session: spot had no g5.2xlarge capacity, so one g5.2xlarge on-demand instance was launched for the renders and terminated at the end. the stopped spot instance is kept
 - replaced and deleted: `docs/assets/thank-you-fiona.webp`, `rain-turntable.webp`, `mayu-turntable.webp` (raw sign on the bind pose and turntables), `examples/sumerian-host/fetch.sh.x` (a stray copy of `examples/open-blend/fetch.sh`)
 - job tarballs under `blender-ec2/` in the dns account bucket removed at the end; `.scratch/` removed; the iac and diagram worktrees removed after their branches were merged into this one
-- procedural rewrite: replaced and deleted the banners `banner-opinion`, `banner-start`, `banner-iac`, `banner-mcp`, `banner-onbox`, `banner-built`; renamed `docs/vulkan-headless.md` to `docs/gpu-rendering.md`. the new banners rendered on the local cpu, no ec2 launched
+- procedural rewrite: replaced and deleted the banners `banner-opinion`, `banner-start`, `banner-iac`, `banner-mcp`, `banner-onbox`, `banner-built`; renamed the vulkan backend doc to `docs/gpu-rendering.md`. the new banners rendered on the local cpu, no ec2 launched
