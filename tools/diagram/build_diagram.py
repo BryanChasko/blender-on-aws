@@ -376,7 +376,8 @@ def main(argv=None):
     )
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT, help="svg file to write")
     args = ap.parse_args(argv)
-    svg = build(Icons(args.icons))
+    # the icon files carry trailing spaces; strip them so the svg passes git diff --check
+    svg = "\n".join(line.rstrip() for line in build(Icons(args.icons)).split("\n"))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(svg, encoding="ascii")
     print(f"wrote {args.out} ({len(svg.encode('ascii'))} bytes)")

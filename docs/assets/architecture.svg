@@ -4,7 +4,7 @@
 <text x="160" y="116" font-size="13" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle">your machine or</text>
 <text x="160" y="132" font-size="13" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle">a sandbox session</text>
 <svg x="136" y="150" width="48" height="48" viewBox="0 0 64 64" overflow="hidden">
-    
+
     <g id="i1-Icon-Architecture-48-Arch_AWS-CloudShell_48" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <g id="i1-Icon-Architecture-BG-48-Developer-Tools" fill="#C925D1">
             <rect id="i1-Rectangle" x="0" y="0" width="64" height="64"></rect>
@@ -23,7 +23,7 @@
 <text x="56" y="388" font-size="12" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">no ssh, no key pair</text>
 <rect x="340" y="80" width="1020" height="632" rx="12" fill="none" stroke="#232f3e" stroke-width="1.2"/>
 <svg x="352" y="88" width="32" height="32" viewBox="0 0 40 40" overflow="hidden">
-    
+
     <g id="i2-Icon-Architecture-Group-32-AWS-Cloud_32" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <rect id="i2-Rectangle" fill="#242F3E" x="0" y="0" width="40" height="40"></rect>
         <path d="M28.993,27.9952689 L11.487,27.9762689 C9.121,27.9742689 7.154,26.1292689 7.012,23.7752689 C7.004,23.6522689 7,23.5262689 7,23.3972689 C7,20.2992689 9.091,19.2872689 10.337,18.9592689 C10.577,18.8962689 10.735,18.6662689 10.707,18.4192689 C10.676,18.1492689 10.659,17.8752689 10.659,17.5962689 C10.659,15.1322689 12.308,12.4822689 14.415,11.5632689 C15.359,11.1502689 16.232,10.9862689 17.023,10.9862689 C19.276,10.9862689 20.867,12.3152689 21.561,13.0332689 C22.329,13.8262689 22.927,14.8382689 23.34,16.0422689 C23.4,16.2192689 23.555,16.3472689 23.74,16.3742689 C23.918,16.4012689 24.109,16.3232689 24.219,16.1712689 C24.807,15.3502689 25.766,14.9822689 26.659,15.2392689 C27.782,15.5602689 28.516,16.7272689 28.62,18.3072689 C28.578,18.5762689 28.759,18.8292689 29.027,18.8772689 C30.222,19.0892689 33,19.9572689 33,23.4402689 C33,27.5892689 29.114,27.9822689 28.993,27.9952689 M29.594,17.9742689 C29.379,16.0672689 28.4,14.6962689 26.934,14.2782689 C25.899,13.9822689 24.811,14.2452689 23.989,14.9502689 C23.553,13.9362689 22.979,13.0602689 22.28,12.3382689 C20.023,10.0052689 16.933,9.37226889 14.014,10.6462689 C11.531,11.7302689 9.659,14.7182689 9.659,17.5962689 C9.659,17.7702689 9.665,17.9432689 9.676,18.1142689 C8.319,18.5732689 6,19.8752689 6,23.3972689 C6,23.5492689 6.004,23.6962689 6.014,23.8382689 C6.188,26.7162689 8.593,28.9732689 11.486,28.9762689 L29.034,28.9932689 C29.084,28.9892689 34,28.5192689 34,23.4402689 C34,19.5022689 31.003,18.3142689 29.594,17.9742689" id="i2-Fill-1" fill="#FFFFFF"></path>
@@ -32,7 +32,7 @@
 <text x="398" y="110" font-size="13" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">AWS cloud</text>
 <rect x="370" y="140" width="960" height="460" rx="10" fill="none" stroke="#00a4a6" stroke-width="1.2" stroke-dasharray="7 5"/>
 <svg x="378" y="146" width="32" height="32" viewBox="0 0 40 40" overflow="hidden">
-    
+
     <g id="i3-Icon-Architecture-Group-32-Region_32" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <rect id="i3-Rectangle" fill="#00A4A6" x="0" y="0" width="40" height="40"></rect>
         <path d="M14,20.026 L14,11.026 L29.293,11.026 L25.146,15.172 C24.951,15.368 24.951,15.684 25.146,15.88 L29.293,20.026 L14,20.026 Z M26.207,15.526 L30.854,10.88 C30.996,10.736 31.039,10.522 30.962,10.335 C30.885,10.148 30.702,10.026 30.5,10.026 L14,10.026 L14,8.97 C14.596,8.76 15.026,8.198 15.026,7.531 C15.026,6.687 14.34,6 13.495,6 C12.65,6 11.963,6.687 11.963,7.531 C11.963,8.201 12.398,8.766 13,8.973 L13,33.026 L10,33.026 L10,34.026 L17,34.026 L17,33.026 L14,33.026 L14,21.026 L30.5,21.026 C30.702,21.026 30.885,20.904 30.962,20.717 C31.039,20.53 30.996,20.316 30.854,20.172 L26.207,15.526 Z" id="i3-Fill-1" fill="#FFFFFF"></path>
@@ -41,7 +41,7 @@
 <text x="418" y="166" font-size="13" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">region us-west-2</text>
 <rect x="470" y="320" width="550" height="250" rx="8" fill="none" stroke="#248814" stroke-width="1.2"/>
 <svg x="478" y="326" width="32" height="32" viewBox="0 0 40 40" overflow="hidden">
-    
+
     <g id="i4-Icon-Architecture-Group-32-Virtual-private-cloud-VPC_32" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <rect id="i4-Rectangle" fill="#8C4FFF" x="0" y="0" width="40" height="40"></rect>
         <path d="M30.9707,21.0293596 L28.0267,19.7663596 L28.0267,30.2553596 C30.5717,29.9033596 30.9587,27.2873596 30.9747,27.1683596 L30.9707,21.0293596 Z M27.0267,30.2693596 L27.0267,19.7593596 L23.9917,21.0323596 L23.9917,27.2333596 C24.0047,27.2873596 24.4367,30.0003596 27.0267,30.2693596 L27.0267,30.2693596 Z M27.3327,18.5473596 C27.4567,18.4943596 27.5987,18.4953596 27.7237,18.5483596 L31.6677,20.2403596 C31.8517,20.3193596 31.9707,20.4993596 31.9707,20.6993596 L31.9707,27.2333596 C31.7877,28.6803596 30.6137,31.2963596 27.4437,31.2963596 C24.3687,31.2963596 23.1897,28.6843596 22.9957,27.3023596 L22.9917,20.6993596 C22.9917,20.4983596 23.1127,20.3163596 23.2977,20.2383596 L27.3327,18.5473596 Z M32.9827022,19.1843596 L27.5217,16.7783596 L21.9917,19.1053596 L21.9917,26.2333596 C21.9907,26.2753596 21.9377,29.1013596 23.6487,30.8563596 C24.5657,31.7973596 25.8427,32.2753596 27.4437,32.2753596 C29.0457,32.2753596 30.3307,31.7963596 31.2627,30.8533596 C32.9977,29.0953596 32.9827022,26.2683596 32.9827022,26.2403596 L32.9827022,19.1843596 Z M31.9797,31.5503596 C30.8527,32.6943596 29.3257,33.2753596 27.4437,33.2753596 C25.5597,33.2753596 24.0397,32.6943596 22.9267,31.5483596 C20.9217,29.4853596 20.9877,26.3513596 20.9917,26.2193596 L20.9917,18.7733596 C20.9917,18.5723596 21.1117,18.3903596 21.2967,18.3123596 L27.3317,15.7723596 C27.4587,15.7203596 27.6027,15.7193596 27.7277,15.7763596 L33.6837,18.4013596 C33.8657,18.4813596 33.9827,18.6603596 33.9827,18.8583596 L33.9827,26.2333596 C33.9847,26.3583596 34.0097,29.4883596 31.9797,31.5503596 L31.9797,31.5503596 Z M10.9917,24.2363596 L18.9917,24.2363596 L18.9917,25.2363596 L10.9917,25.2363596 C8.1807,25.2363596 6.1807,23.2203596 6.0127,20.2203596 C6.0007,20.1093596 5.9997,19.9753596 5.9997,19.8413596 C5.9997,17.3323596 7.3177,15.6183596 9.8167,14.8623596 C9.7977,14.6353596 9.7847,14.3963596 9.7847,14.2153596 C9.7847,11.2993596 11.3617,8.77035958 13.8017,7.77035958 C17.0997,6.42235958 20.8437,6.87635958 22.9077,8.87435958 C23.6527,9.59835958 24.2317,10.4163596 24.6677,11.3593596 C25.2767,10.9093596 26.0677,10.6983596 27.0167,10.7453596 C28.7967,10.8353596 30.1657,12.4583596 30.4497,14.7523596 C31.9477,14.8763596 32.9347,15.6353596 33.4597,17.0603596 L32.5227,17.4063596 C32.0947,16.2493596 31.3147,15.7333596 29.9917,15.7333596 C29.7267,15.7333596 29.5077,15.5273596 29.4917,15.2633596 C29.3537,12.9253596 28.0857,11.8003596 26.9657,11.7443596 C26.0207,11.6913596 25.3207,11.9633596 24.8867,12.5353596 C24.7757,12.6803596 24.6017,12.7523596 24.4137,12.7283596 C24.2337,12.7003596 24.0817,12.5773596 24.0187,12.4053596 C23.6147,11.3023596 23.0237,10.3823596 22.2117,9.59135958 C20.4237,7.86135958 17.1217,7.49235958 14.1807,8.69635958 C12.1177,9.54135958 10.7847,11.7073596 10.7847,14.2153596 C10.7847,14.4883596 10.8197,14.9113596 10.8507,15.1743596 C10.8807,15.4253596 10.7197,15.6583596 10.4747,15.7183596 C8.1687,16.2903596 6.9997,17.6773596 6.9997,19.8413596 C6.9997,19.9423596 6.9987,20.0423596 7.0087,20.1433596 C7.1497,22.6383596 8.7117,24.2363596 10.9917,24.2363596 L10.9917,24.2363596 Z" id="i4-Fill-1" fill="#FFFFFF"></path>
@@ -50,7 +50,7 @@
 <text x="516" y="347" font-size="12" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">default vpc</text>
 <rect x="490" y="356" width="510" height="200" rx="6" fill="#f1f8ea" stroke="#7aa116" stroke-width="1.2"/>
 <svg x="500" y="362" width="32" height="32" viewBox="0 0 40 40" overflow="hidden">
-    
+
     <g id="i5-Icon-Architecture-Group-32-Public-subnet_32" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <rect id="i5-Rectangle" fill="#7AA116" x="0" y="0" width="40" height="40"></rect>
         <path d="M19.536,22.049 C20.642,22.049 21.542,22.948 21.542,24.054 C21.542,25.16 20.642,26.06 19.536,26.06 C18.43,26.06 17.53,25.16 17.53,24.054 C17.53,22.948 18.43,22.049 19.536,22.049 L19.536,22.049 Z M19.012,27.007 L19.012,30.501 L20.012,30.501 L20.012,27.012 C21.442,26.782 22.542,25.549 22.542,24.054 C22.542,22.397 21.193,21.049 19.536,21.049 C17.879,21.049 16.53,22.397 16.53,24.054 C16.53,25.532 17.604,26.757 19.012,27.007 L19.012,27.007 Z M10,33.014 L29.012,33.014 L29.012,18 L10,18 L10,33.014 Z M14.046,12.484 C14.046,9.46 16.506,7 19.529,7 C22.553,7 25.012,9.46 25.012,12.484 L25.012,17 L14.046,17 L14.046,12.484 Z M29.512,17 L26.012,17 L26.012,12.484 C26.012,8.908 23.103,6 19.529,6 C15.954,6 13.046,8.908 13.046,12.484 L13.046,17 L9.5,17 C9.223,17 9,17.224 9,17.5 L9,33.514 C9,33.79 9.223,34.014 9.5,34.014 L29.512,34.014 C29.788,34.014 30.012,33.79 30.012,33.514 L30.012,17.5 C30.012,17.224 29.788,17 29.512,17 L29.512,17 Z" id="i5-Fill-1" fill="#FFFFFF"></path>
@@ -58,7 +58,7 @@
 </svg>
 <text x="538" y="383" font-size="12" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">public subnet</text>
 <svg x="400" y="276" width="48" height="48" viewBox="0 0 64 64" overflow="hidden">
-    
+
     <g id="i6-Icon-Architecture-48-Arch_AWS-Systems-Manager_48" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <g id="i6-Icon-Architecture-BG-48-Management-Governance" fill="#E7157B">
             <rect id="i6-Rectangle" x="0" y="0" width="64" height="64"></rect>
@@ -70,7 +70,7 @@
 <text x="424" y="354" font-size="11" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Manager</text>
 <text x="424" y="368" font-size="11" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">run command</text>
 <svg x="520" y="408" width="48" height="48" viewBox="0 0 64 64" overflow="hidden">
-    
+
     <g id="i7-Icon-Architecture-48-Arch_Amazon-EC2_48" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <g id="i7-Icon-Architecture-BG-48-Compute" fill="#ED7100">
             <rect id="i7-Rectangle" x="0" y="0" width="64" height="64"></rect>
@@ -84,7 +84,7 @@
 <text x="588" y="456" font-size="13" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">blender 5.2 vulkan, headless</text>
 <text x="588" y="474" font-size="13" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">no inbound rules</text>
 <svg x="1080" y="176" width="48" height="48" viewBox="0 0 64 64" overflow="hidden">
-    
+
     <g id="i8-Icon-Architecture-48-Arch_Amazon-Simple-Storage-Service_48" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <g id="i8-Icon-Architecture-BG-48-Storage" fill="#7AA116">
             <rect id="i8-Rectangle" x="0" y="0" width="64" height="64"></rect>
@@ -102,7 +102,7 @@
 <rect x="1040" y="400" width="290" height="190" rx="8" fill="#fbfbfb" stroke="#545b64" stroke-width="1" stroke-dasharray="5 4"/>
 <text x="1056" y="420" font-size="12" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">optional, not in the run path</text>
 <svg x="1056" y="430" width="48" height="48" viewBox="0 0 64 64" overflow="hidden">
-    
+
     <g id="i9-Icon-Architecture-48-Arch_Amazon-EventBridge_48" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <g id="i9-Icon-Architecture-BG-48-Application-Integration" fill="#E7157B">
             <rect id="i9-Rectangle" x="0" y="0" width="64" height="64"></rect>
@@ -114,7 +114,7 @@
 <text x="1080" y="510" font-size="11" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">EventBridge</text>
 <path d="M1112 454 H1160" fill="none" stroke="#545b64" stroke-width="1.6" marker-end="url(#head)"/>
 <svg x="1168" y="430" width="48" height="48" viewBox="0 0 64 64" overflow="hidden">
-    
+
     <g id="i10-Icon-Architecture-48-Arch_AWS-Lambda_48" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <g id="i10-Icon-Architecture-BG-48-Compute" fill="#ED7100">
             <rect id="i10-Rectangle" x="0" y="0" width="64" height="64"></rect>
@@ -128,7 +128,7 @@
 <text x="1056" y="562" font-size="11" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">ssm and ec2 stop. an aws sam template</text>
 <text x="1056" y="576" font-size="11" fill="#232f3e" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">can deploy it (optional).</text>
 <svg x="372" y="626" width="48" height="48" viewBox="0 0 64 64" overflow="hidden">
-    
+
     <g id="i11-Icon-Architecture-48-Arch_AWS-Identity-and-Access-Management_48" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <g id="i11-Icon-Architecture-BG-48-Security-Identity-Compliance" fill="#DD344C">
             <rect id="i11-Rectangle" x="0" y="0" width="64" height="64"></rect>

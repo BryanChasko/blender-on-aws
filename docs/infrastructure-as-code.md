@@ -1,7 +1,8 @@
 # infrastructure as code
 
-three samples provision the same blender gpu box that [provision/launch.sh](../provision/launch.sh) creates. use one
-of them when a box should live in a stack you can review, diff and delete as a unit. the launch script stays the
+the aws cloudformation and aws cdk samples provision the same blender gpu box that
+[provision/launch.sh](../provision/launch.sh) creates. the aws sam sample adds an idle stopper to a box that already
+exists. use them when a box should live in a stack you can review, diff and delete as a unit. the launch script stays the
 quick path for a one-off box.
 
 | sample | path | what it creates |
@@ -126,5 +127,5 @@ the cloudformation sample exposes the same path as `ImageId`.
   confirms that a stack-launched instance comes up as a spot instance. check the instance lifecycle after the first
   deploy.
 - the spot quota is `all g and vt spot instance requests`. check it first (see provision-gpu-box.md).
-- `make check` scans every `.md` file under the repo. after a local `npm ci` in `infra/cdk`, delete
-  `infra/cdk/node_modules` before you run `make check`, or the scan fails on files in the dependencies.
+- `make check` skips `infra/*/node_modules` in its docs scan, and `make iac` removes `node_modules`, `cdk.out` and
+  `.aws-sam` when it finishes.

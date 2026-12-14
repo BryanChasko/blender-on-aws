@@ -1,8 +1,8 @@
 # blender on aws
 
 run blender headless on amazon ec2, drive it from anywhere with the aws cli, an sdk or an agent, and never open
-ssh. every image on this page was made by blender on one `g5.2xlarge` with no monitor, sent there and fetched back
-over aws systems manager and amazon s3. the same setup rendered the 157 asl sign clips in
+ssh. every character loop, banner and screenshot on this page was made by blender on one `g5.2xlarge` with no
+monitor, sent there and fetched back over aws systems manager and amazon s3. the same setup rendered the 157 asl sign clips in
 [blender-asl-cheremes-public](https://github.com/BryanChasko/blender-asl-cheremes-public) in about 12.5 minutes.
 
 <table>
@@ -84,7 +84,8 @@ script, [`tools/diagram/build_diagram.py`](tools/diagram/build_diagram.py). the 
 
 ## <img src="docs/assets/banner-iac.webp" height="56" alt="infrastructure as code">
 
-the same box three ways. every sample validates offline with `make iac` (cfn-lint, `sam validate --lint`,
+the box in aws cloudformation and in aws cdk, plus an aws sam app that stops it when idle. every sample validates
+offline with `make iac` (cfn-lint, `sam validate --lint`,
 `sam build`, the function's tests, `cdk synth`). none of them is deployed by this repo.
 [docs/infrastructure-as-code.md](docs/infrastructure-as-code.md) has the deploy and delete commands.
 
@@ -102,7 +103,10 @@ the same box three ways. every sample validates offline with `make iac` (cfn-lin
 </table>
 
 ```yaml
-# infra/cloudformation/blender-box.yaml: the part that makes it a persistent spot box that stops, not dies
+# infra/cloudformation/blender-box.yaml: imdsv2 only, and a persistent spot box that stops, not dies
+MetadataOptions:
+  HttpTokens: required
+  HttpEndpoint: enabled
 InstanceMarketOptions: !If
   - IsSpot
   - MarketType: spot
@@ -110,8 +114,6 @@ InstanceMarketOptions: !If
       SpotInstanceType: persistent
       InstanceInterruptionBehavior: stop
   - !Ref AWS::NoValue
-MetadataOptions:
-  HttpTokens: required
 ```
 
 ```typescript
@@ -123,6 +125,7 @@ const boxRole = new iam.Role(this, 'BoxRole', {
     'job-tarballs': new iam.PolicyDocument({
       statements: [
         new iam.PolicyStatement({
+          sid: 'JobTarballs',
           actions: ['s3:GetObject', 's3:PutObject', 's3:AbortMultipartUpload'],
           resources: [`arn:${cdk.Aws.PARTITION}:s3:::${bucketName.valueAsString}/blender-box/*`],
         }),

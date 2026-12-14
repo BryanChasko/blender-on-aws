@@ -32,7 +32,7 @@ def ssm_online(ssm, box):
     return bool(info["InstanceInformationList"]) and info["InstanceInformationList"][0]["PingStatus"] == "Online"
 
 
-def run(ssm, box, command, timeout=600):
+def run(ssm, box, command, timeout=3600):
     cid = ssm.send_command(
         InstanceIds=[box],
         DocumentName="AWS-RunShellScript",
