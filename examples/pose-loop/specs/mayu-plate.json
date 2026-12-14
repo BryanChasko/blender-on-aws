@@ -1,0 +1,40 @@
+{
+  "rig": "RIG-Mayu",
+  "props": {
+    "Properties": {
+      "ik_left_upperarm": 0.0,
+      "ik_right_upperarm": 0.0
+    }
+  },
+  "bones": {
+    "FK-UpperArm.L": {
+      "rot": [0, 0, 66],
+      "osc": [[0, 4, 0.0]]
+    },
+    "FK-UpperArm.R": {
+      "rot": [0, 0, -66],
+      "osc": [[0, 4, 0.5]]
+    },
+    "FK-Head": {
+      "rot": [0, 0, 0],
+      "osc": [[2, 16, 0.0], [0, 4, 0.25, 2]]
+    },
+    "FK-Neck": {
+      "rot": [0, 0, 0],
+      "osc": [[2, 6, 0.0]]
+    }
+  },
+  "camera": {
+    "use_file_camera": true,
+    "lens": 62
+  },
+  "world": {
+    "show_env": true,
+    "rotation_deg": -60,
+    "strength": 1.0
+  },
+  "plate": {
+    "capture_height": 1.4,
+    "pass": "background"
+  }
+}
