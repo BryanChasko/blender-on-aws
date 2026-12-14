@@ -89,7 +89,7 @@ def lines(x, y, items, step=16, **kw):
     return "\n".join(text(x, y + i * step, s, **kw) for i, s in enumerate(items))
 
 
-def instance(x, y, w, h, rx=8, fill="none", stroke=RULE, dash=None, sw=1):
+def panel(x, y, w, h, rx=8, fill="none", stroke=RULE, dash=None, sw=1):
     d = f' stroke-dasharray="{dash}"' if dash else ""
     return (
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" '
@@ -133,7 +133,7 @@ def build(icons):
     parts.append(text(40, 56, "blender on aws: architecture", size=20, weight="700"))
 
     # session: the machine or sandbox that runs bin/blender-ec2
-    parts.append(instance(40, 90, 240, 380, rx=10, fill="#f7f8f8", stroke="#aab7b8"))
+    parts.append(panel(40, 90, 240, 380, rx=10, fill="#f7f8f8", stroke="#aab7b8"))
     parts.append(
         lines(
             160,
@@ -146,7 +146,7 @@ def build(icons):
     )
     parts.append(place(ic.service("Developer-Tools", "AWS-CloudShell"), 136, 150))
     parts.append(text(160, 218, "AWS CloudShell", size=12, anchor="middle"))
-    parts.append(instance(56, 240, 208, 84, rx=6, fill=INK, stroke=INK))
+    parts.append(panel(56, 240, 208, 84, rx=6, fill=INK, stroke=INK))
     parts.append(
         text(
             160,
@@ -180,19 +180,19 @@ def build(icons):
     )
 
     # aws cloud, region groups
-    parts.append(instance(340, 80, 1020, 632, rx=12, stroke=INK, sw=1.2))
+    parts.append(panel(340, 80, 1020, 632, rx=12, stroke=INK, sw=1.2))
     parts.append(place(ic.group("AWS-Cloud_32"), 352, 88))
     parts.append(text(398, 110, "AWS cloud", size=13, weight="700"))
-    parts.append(instance(370, 140, 960, 460, rx=10, stroke="#00a4a6", dash="7 5", sw=1.2))
+    parts.append(panel(370, 140, 960, 460, rx=10, stroke="#00a4a6", dash="7 5", sw=1.2))
     parts.append(place(ic.group("Region_32"), 378, 146))
     parts.append(text(418, 166, "region us-west-2", size=13, weight="700"))
 
     # default vpc, public subnet
-    parts.append(instance(470, 320, 550, 250, rx=8, stroke="#248814", sw=1.2))
+    parts.append(panel(470, 320, 550, 250, rx=8, stroke="#248814", sw=1.2))
     parts.append(place(ic.group("Virtual-private-cloud-VPC_32"), 478, 326))
     parts.append(text(516, 347, "default vpc", size=12, weight="700"))
     parts.append(
-        instance(490, 356, 510, 200, rx=6, fill="#f1f8ea", stroke="#7aa116", sw=1.2)
+        panel(490, 356, 510, 200, rx=6, fill="#f1f8ea", stroke="#7aa116", sw=1.2)
     )
     parts.append(place(ic.group("Public-subnet_32"), 500, 362))
     parts.append(text(538, 383, "public subnet", size=12, weight="700"))
@@ -251,7 +251,7 @@ def build(icons):
 
     # optional side panel, dashed, not in the run path
     parts.append(
-        instance(1040, 400, 290, 190, rx=8, fill="#fbfbfb", stroke=ARROW, dash="5 4")
+        panel(1040, 400, 290, 190, rx=8, fill="#fbfbfb", stroke=ARROW, dash="5 4")
     )
     parts.append(
         text(1056, 420, "optional, not in the run path", size=12, weight="700")
@@ -296,7 +296,7 @@ def build(icons):
             weight="700",
         )
     )
-    parts.append(instance(560, 618, 340, 84, rx=8, fill="#ffffff", stroke="#aab7b8"))
+    parts.append(panel(560, 618, 340, 84, rx=8, fill="#ffffff", stroke="#aab7b8"))
     parts.append(text(574, 638, "driver role (the session)", size=12, weight="700"))
     parts.append(
         lines(
@@ -310,7 +310,7 @@ def build(icons):
             size=11,
         )
     )
-    parts.append(instance(920, 618, 410, 84, rx=8, fill="#ffffff", stroke="#aab7b8"))
+    parts.append(panel(920, 618, 410, 84, rx=8, fill="#ffffff", stroke="#aab7b8"))
     parts.append(text(934, 638, "instance role", size=12, weight="700"))
     parts.append(
         lines(
