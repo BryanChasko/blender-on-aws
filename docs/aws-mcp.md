@@ -105,8 +105,23 @@ as in [spot.md](spot.md).
 a start takes a minute or two, so the call may come back as a task. the agent then polls the task with
 `aws___get_tasks`.
 
-verified 2026-12-14 by `aws___run_script` through the proxy: the tool list, the blocked import, the read call above, the
-access denied answer, the `StartInstances` call (spot had no capacity, so the send-command, stop steps did not run).
+the full script, run against a stopped `t3.small` (the `g5.2xlarge` had no spot capacity that day; the calls are the
+same), returned in 55 s:
+
+```json
+{"status": "success", "stdout": "Success Blender 5.2.5 LTS\n",
+ "api_calls": [{"service": "ec2", "operation": "StartInstances", "status": "success"},
+  {"service": "ssm", "operation": "DescribeInstanceInformation", "status": "success", "n_items": {"InstanceInformationList": 0}},
+  {"service": "ssm", "operation": "DescribeInstanceInformation", "status": "success", "n_items": {"InstanceInformationList": 1}},
+  {"service": "ssm", "operation": "SendCommand", "status": "success"},
+  {"service": "ssm", "operation": "GetCommandInvocation", "status": "success"},
+  {"service": "ec2", "operation": "StopInstances", "status": "success"}]}
+```
+
+`nvidia-smi -L` prints nothing on a cpu instance. on a gpu instance the same line lists the gpu.
+
+verified 2026-12-14 by `aws___run_script` through the proxy: the tool list, the blocked import, the read call, the
+access denied answer, the full start, send-command, stop script above.
 
 ## keep the permissions narrow
 
