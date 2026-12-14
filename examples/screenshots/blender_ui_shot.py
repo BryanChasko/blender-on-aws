@@ -46,7 +46,7 @@ def biggest_area(kind=None):
 
 
 def shot(name):
-    """copy the x screen as xvfb last drew it. blender's own screen.screenshot read back an all-black buffer under
+    """copy the x screen as xvfb last drew the screen. blender's own screen.screenshot read back an all-black buffer under
     xvfb, and amazon linux 2023 packages neither xwd nor imagemagick, so xvfb is started with -fbdir and keeps the
     framebuffer in a file (Xvfb_screen0, xwd format). xwd2png.py turns the copies into images afterwards."""
     os.makedirs(A.out, exist_ok=True)
