@@ -85,3 +85,50 @@ that only drives tagged instances.
 the pair covers the whole loop: the launching role runs `provision/launch.sh` with `AMI`, `PROJECT` set, then
 `bin/blender-ec2 up, run, down`. the driving role moves the tarballs. a cpu instance for small jobs needs the
 cpu type in the launching role's `ec2:InstanceType` list first.
+
+## the loop from a browser sandbox, end to end
+
+verified 2026-12-14 by these commands, typed into a live browser sandbox session (a headless browser drove the page),
+with the launching role as `jitsi-video-hosting`, the driving role as `aerospaceug-admin`. one `t3.small` on-demand
+stood in for the gpu instance: the permission path is the same, the cost is a few cents. on-demand, because the
+launching role cannot cancel a spot request.
+
+```bash
+git clone --depth 1 https://github.com/BryanChasko/blender-on-aws boa && cd boa
+P="--profile jitsi-video-hosting --region us-west-2"
+AMI=$(aws ec2 describe-images --owners amazon --filters 'Name=name,Values=al2023-ami-2023.*-kernel-6.*-x86_64' \
+  --query 'sort_by(Images,&CreationDate)[-1].ImageId' --output text $P)
+SUB=$(aws ec2 describe-subnets --filters Name=default-for-az,Values=true Name=availability-zone,Values=us-west-2a \
+  --query 'Subnets[0].SubnetId' --output text $P)
+ID=$(MARKET=ondemand PROJECT=<project-tag> AMI=$AMI provision/launch.sh jitsi-video-hosting us-west-2 $SUB \
+  <instance-profile> t3.small blender-on-aws-bench-test | tail -1)
+export BLENDER_EC2_INSTANCE_ID=$ID BLENDER_EC2_PROFILE=jitsi-video-hosting BLENDER_EC2_REGION=us-west-2 \
+  BLENDER_EC2_BUCKET=<bucket> BLENDER_EC2_BUCKET_REGION=us-east-1 BLENDER_EC2_S3_PROFILE=aerospaceug-admin \
+  BLENDER_EC2_PREFIX=run-blender/samples
+bin/blender-ec2 up
+mkdir -p ~/job && echo hello from bench > ~/job/hello.txt && bin/blender-ec2 put benchtest ~/job
+bin/blender-ec2 run benchtest 'cat in/hello.txt; uname -m; nproc; echo done > out/result.txt' 300
+bin/blender-ec2 get benchtest ~/res && cat ~/res/result.txt
+bin/blender-ec2 status
+bin/blender-ec2 down
+aws ec2 wait instance-stopped --instance-ids $ID $P
+aws ec2 terminate-instances --instance-ids $ID $P
+```
+
+| step | seconds | result |
+| --- | --- | --- |
+| clone, ami, subnet lookups | 23 | `ssm:GetParameter` is denied, so the ami comes from `describe-images` |
+| launch | 9 | instance id printed |
+| `up` | 17 | `up: <instance-id> online` |
+| `put` | 8 | one tarball under `run-blender/samples/benchtest/` |
+| `run` | 13 | `hello from bench`, `x86_64`, `2`, `exit 0` |
+| `get` | 3 | `done` |
+| `status`, after first boot | 74 | `READY cpu blender=5.2.5 probe_seconds=5 cores=2` |
+| `down`, wait for stopped | 22 | `stopping` |
+| terminate | 9 | `terminated`. nothing is left: an on-demand instance has no request to relaunch the instance |
+
+the driving role has no s3 delete. an admin removes the two job tarballs afterwards.
+
+<img src="assets/bench-session-run.webp" width="100%" alt="the bench terminal after up, put, run, get, status: every step exits 0, the cpu instance reports READY">
+
+<sub>bucket name, instance id blanked in the screenshot.</sub>

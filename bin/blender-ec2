@@ -100,7 +100,7 @@ J=/root/jobs/${job}
 rm -rf \"\$J\" && mkdir -p \"\$J/in\" \"\$J/out\" && cd \"\$J\"
 if \$AWS_S3 cp \"\$S3/${job}/in.tar.gz\" - --only-show-errors >in.tar.gz 2>/dev/null; then tar -xzf in.tar.gz -C in; fi
 rm -f in.tar.gz
-( while sleep 2; do awk '/MemTotal/{t=\$2} /MemAvailable/{a=\$2} END{print int((t-a)/1024)}' /proc/meminfo; done ) >out/ram-mib.txt &
+( while :; do awk '/MemTotal/{t=\$2} /MemAvailable/{a=\$2} END{print int((t-a)/1024)}' /proc/meminfo; sleep 2; done ) >out/ram-mib.txt &
 SAMPLER=\$!
 start=\$(date +%s) rc=0
 ( ${cmd} ) >out/stdout.log 2>&1 || rc=\$?
