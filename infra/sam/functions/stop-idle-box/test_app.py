@@ -72,7 +72,7 @@ def test_shell_command_does_not_match_its_own_shell():
 
 
 def test_handler_stops_idle_running_box(monkeypatch):
-    monkeypatch.setenv("INSTANCE_ID", "i-0123456789abcdef0")
+    monkeypatch.setenv("INSTANCE_ID", "i-00000000")
     fake_ssm = FakeSsm([{"Status": "Success", "StandardOutputContent": "blender=idle\ngpu=0\n"}])
     fake_ec2 = FakeEc2("running")
     monkeypatch.setattr(app, "ssm", fake_ssm)
@@ -82,14 +82,14 @@ def test_handler_stops_idle_running_box(monkeypatch):
     result = app.handler({}, None)
 
     assert result["action"] == "stopped"
-    assert fake_ec2.stopped == [["i-0123456789abcdef0"]]
+    assert fake_ec2.stopped == [["i-00000000"]]
     sent = fake_ssm.sent[0]
     assert sent["DocumentName"] == "AWS-RunShellScript"
-    assert sent["InstanceIds"] == ["i-0123456789abcdef0"]
+    assert sent["InstanceIds"] == ["i-00000000"]
 
 
 def test_handler_keeps_busy_box_and_waits_through_pending(monkeypatch):
-    monkeypatch.setenv("INSTANCE_ID", "i-0123456789abcdef0")
+    monkeypatch.setenv("INSTANCE_ID", "i-00000000")
     fake_ssm = FakeSsm(
         [
             None,
@@ -109,7 +109,7 @@ def test_handler_keeps_busy_box_and_waits_through_pending(monkeypatch):
 
 
 def test_handler_does_not_check_a_stopped_box(monkeypatch):
-    monkeypatch.setenv("INSTANCE_ID", "i-0123456789abcdef0")
+    monkeypatch.setenv("INSTANCE_ID", "i-00000000")
     fake_ssm = FakeSsm([])
     fake_ec2 = FakeEc2("stopped")
     monkeypatch.setattr(app, "ssm", fake_ssm)
