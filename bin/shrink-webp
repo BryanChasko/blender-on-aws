@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""shrink an animated webp: keep every nth frame, set the loop length, lower the alpha quality.
+
+    shrink-webp <in.webp> <out.webp> <every-nth> <loop-ms> <quality> <alpha-quality>
+
+the loop length stays the same: the durations of the kept frames sum to loop-ms. pack-webp cannot set the alpha quality
+(img2webp has no such option), so this script re-encodes with pillow. runs on the host, needs pillow with webp support.
+"""
+import os
+import sys
+
+from PIL import Image
+
+if len(sys.argv) != 7:
+    sys.exit(__doc__)
+src, out, nth, loop_ms, quality, alpha_q = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:])
+im = Image.open(src)
+frames = []
+for i in range(0, im.n_frames, nth):
+    im.seek(i)
+    frames.append(im.convert("RGBA").copy())
+base, extra = divmod(loop_ms, len(frames))
+durations = [base + 1] * extra + [base] * (len(frames) - extra)
+frames[0].save(out, save_all=True, append_images=frames[1:], duration=durations, loop=0, lossless=False,
+               quality=quality, alpha_quality=alpha_q, method=6)
+print(f"shrink-webp frames={len(frames)} loop_ms={sum(durations)} bytes={os.path.getsize(out)}")

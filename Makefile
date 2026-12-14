@@ -1,5 +1,5 @@
 SCRIPTS := bin/blender-ec2 bin/pack-webp bin/state provision/launch.sh provision/user-data.sh $(wildcard examples/*/*.sh)
-PY := $(wildcard examples/*/*.py tools/*/*.py)
+PY := bin/shrink-webp $(wildcard examples/*/*.py tools/*/*.py)
 JSON := $(wildcard iam/*.json)
 WORDS := $(filter-out ./LICENSE,$(shell find . -name '*.md' -not -path './.scratch/*' -not -path './.git/*' -not -path './infra/*/node_modules/*')) $(SCRIPTS) $(PY) Makefile bin/check-docs infra/cloudformation/blender-ec2.yaml infra/sam/template.yaml infra/sam/functions/*/*.py infra/cdk/lib/*.ts infra/cdk/bin/*.ts
 DOCS := $(shell find . -name '*.md' -not -path './.scratch/*' -not -path './.git/*' -not -path './infra/*/node_modules/*') $(SCRIPTS) $(PY) $(JSON)
