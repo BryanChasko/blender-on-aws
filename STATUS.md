@@ -19,6 +19,7 @@ other instances in both accounts belong to other projects. no gpu instance of th
 | 2026-12-14 | procedural rewrite: numbered present-tense steps. `docs/scope.md` (limits, aws deadline cloud, private subnet endpoints). `docs/gpu-rendering.md` separates cycles optix from the eevee vulkan backend. spot failure procedure. the instance is named amazon ec2 instance everywhere: `bin/blender-ec2`, `BLENDER_EC2_*` env vars, s3 prefix `blender-ec2/`, iac logical ids, file names. `bin/check-words` bans vague words in prose | public repo | callers of the old script name or old env var names must switch to the new names |
 | 2026-12-14 | `make state` (read only listing of instances, spot requests in both accounts, both regions), live resources table, cleanup of empty worktrees | public repo | items 1 to 6 of the open list |
 | 2026-12-14 | item 1: `docs/assets/rain-wave.webp` from 1093074 to 256020 bytes (24 frames, 3.2 s loop, alpha quality 60), `bin/shrink-webp`, rain guide updated. local only, no ec2 | public repo | item 2 to 6 |
+| 2026-12-14 | item 2: g6.xlarge spot run in jitsi us-west-2b. vulkan probe 13 s, optix frame 12 s, rain 433 s (peak 3456 mb), fiona 277 s (peak 2164 mb), all exit 0. probe engine name fixed to `BLENDER_EEVEE`. `examples/measure/measure.sh`. spot.md quota row relabeled | public repo | items 3 to 6 |
 
 ## cleanup
 
@@ -29,3 +30,4 @@ other instances in both accounts belong to other projects. no gpu instance of th
 - procedural rewrite: replaced, then deleted the banners `banner-opinion`, `banner-start`, `banner-iac`, `banner-mcp`, `banner-onbox`, `banner-built`. the vulkan backend doc became `docs/gpu-rendering.md`. new banners rendered on the local cpu, no ec2 launch. three word-rewrite worktrees deleted after the merge
 - state step: removed the empty worktrees, branches `agent/20261214-webp`, `-g6`, `-iac` (no commits, exit 0 from `git worktree remove`, then `git branch -d`). the stale inbox lines for a g6 instance that no longer exists (describe-instances: InvalidInstanceID.NotFound) are replaced by one line
 - item 1: scratch frames in `.scratch/webp/` (gitignored, deleted). the 48 frame file is replaced by the 24 frame file, old copy stays in git history
+- item 2: the g6.xlarge spot instance (launched 2026-12-14 18:36, us-west-2b) stopped, spot request cancelled (exit 0), instance terminated (exit 0). s3 job objects under `run-blender/samples/` deleted, the prefix lists empty. about 25 minutes of g6 runtime

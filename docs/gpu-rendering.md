@@ -55,11 +55,13 @@ render one frame while sampling the gpu:
 
 ```bash
 ( for i in 1 2 3 4 5 6; do nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; sleep 2; done ) &
-env -u DISPLAY blender -b --factory-startup --gpu-backend vulkan \
-  --python-expr "import bpy; s=bpy.context.scene; s.render.engine='BLENDER_EEVEE_NEXT'; s.render.filepath='/root/probe.png'; bpy.ops.render.render(write_still=True)"
+env -u DISPLAY blender -b --factory-startup --gpu-backend vulkan --python-exit-code 1 \
+  --python-expr "import bpy; s=bpy.context.scene; s.render.engine='BLENDER_EEVEE'; s.render.filepath='/root/probe.png'; bpy.ops.render.render(write_still=True)"
 wait
 ```
 
+- blender 5.2 names the engine `BLENDER_EEVEE`. `BLENDER_EEVEE_NEXT` raises a `TypeError`. without
+  `--python-exit-code 1` the probe still exits 0 on that error, then renders nothing.
 - pass: at least one sample above 0%, a few hundred mib used.
 - fail: every sample at 0%, 1 mib used. check `DISPLAY`, then `vulkaninfo --summary` for an nvidia device.
 - for cycles, sample `nvidia-smi` the same way around a cycles render. print
@@ -84,3 +86,19 @@ speed, nothing else.
 xvfb gives blender a display, blender opens an opengl context on that display. the context is mesa's software renderer
 (llvmpipe), not the nvidia driver. use xvfb only for interface screenshots
 ([`examples/screenshots`](../examples/screenshots)), never for renders.
+
+## g6.xlarge (nvidia l4, 16 gb system ram)
+
+verified 2026-12-14 by `bin/blender-ec2 run` with [`examples/measure/measure.sh`](../examples/measure/measure.sh) on one
+`g6.xlarge` spot instance, jitsi-video-hosting, us-west-2b, blender 5.2.5, the default deep learning base ami.
+
+| job                                    | seconds | peak blender rss | peak used ram | result                                                       |
+| -------------------------------------- | ------- | ---------------- | ------------- | ------------------------------------------------------------ |
+| first boot setup, eevee probe          | 10      | -                | -             | `READY probe_seconds=10 gpu_peak_mib=1240`                   |
+| eevee vulkan probe, one frame          | 13      | 738 mb           | 994 mb        | exit 0. `vulkaninfo`: NVIDIA L4, driver NVIDIA, api 1.4.357  |
+| cycles optix, one 1024x1024 frame, 256 samples | 12 | 1553 mb     | 2203 mb       | exit 0. devices: L4 optix on, cpu off. gpu at 86%, 1367 mib  |
+| rain, 48 frames 480x600, 64 samples    | 433     | 2755 mb          | 3456 mb       | exit 0. 259 s on `g5.2xlarge`                                 |
+| fiona, 51 frames 400x500, 64 samples   | 277     | 1469 mb          | 2164 mb       | exit 0, fetch included. 144 s on `g5.2xlarge`                 |
+
+both loops fit in 16 gb with room to spare. no exit 137. the l4 renders cycles at about 0.5 to 0.6 times the a10g
+speed. spot capacity: `InsufficientInstanceCapacity` in all four zones for 75 minutes before one launch in us-west-2b.
