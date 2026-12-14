@@ -28,6 +28,10 @@ cd infra/cdk && npm ci && npx cdk synth && cd ../..
 
 the aws cdk synth needs no credentials because the stack is environment-agnostic.
 
+verified 2026-12-14 by the commands above: `cfn-lint` exit 0, `sam validate --lint` exit 0, `sam build` exit 0,
+pytest 13 passed, `cdk synth` exit 0. the deploy commands below were not run: no stack from these samples has been
+deployed yet.
+
 ## aws cloudformation
 
 one stack, one command. the image id is read from the public aws systems manager parameter when the stack is created.
@@ -123,9 +127,11 @@ the aws cloudformation sample exposes the same path as `ImageId`.
 
 - stack delete terminates the instance. a persistent spot request relaunches a terminated instance unless the spot request is
   cancelled first. see the remove section in [provision-gpu-instance.md](provision-gpu-instance.md).
-- the spot option lives in the launch template. the sample uses `AWS::EC2::Instance`. no check in this repo
-  confirms that a stack-launched instance comes up as a spot instance. check the instance lifecycle after the first
-  deploy.
+- the spot option lives in the launch template (`InstanceMarketOptions`: persistent, stop on interruption, only when
+  `MarketType` is `spot`). both samples carry that block: `infra/cloudformation/blender-ec2.yaml` line 139, plus the
+  `cdk synth` output. check the instance lifecycle after the first deploy:
+  `aws ec2 describe-instances --instance-ids <instance-id> --query 'Reservations[0].Instances[0].InstanceLifecycle'`
+  prints `spot`.
 - the spot quota is `all g and vt spot instance requests`. check the quota first (see provision-gpu-instance.md).
 - `make check` skips `infra/*/node_modules` in the docs scan. `make iac` removes `node_modules`, `cdk.out`, `.aws-sam` when the
   validation finishes.
