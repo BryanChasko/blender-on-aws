@@ -15,13 +15,14 @@ other instances in both accounts belong to other projects. no gpu instance of th
 | date | landed | live | owed |
 | --- | --- | --- | --- |
 | 2026-12-13 | first version: driver script, provisioning, iam policies, docs, examples, blog draft | public repo | g6 vulkan run, timed sdxl on ec2, blender pass to controlnet graph on ec2 |
-| 2026-12-13 | readme v2: posed loops for fiona, rain, mayu with one guide each. section banners, interface screenshots from the instance, architecture diagram from the aws icons. cloudformation, cdk, sam samples. aws mcp, boto3 docs | public repo | no iac sample is deployed. the aws mcp script ran as plain boto3, not through the hosted sandbox |
+| 2026-12-13 | readme v2: posed loops for fiona, rain, mayu with one guide each. section banners, interface screenshots from the instance, architecture diagram from the aws icons. cloudformation, cdk, sam samples. aws mcp, boto3 docs | public repo | no iac sample is deployed. the aws mcp script ran as plain boto3, not through the hosted sandbox (fixed by #9) |
 | 2026-12-14 | procedural rewrite: numbered present-tense steps. `docs/scope.md` (limits, aws deadline cloud, private subnet endpoints). `docs/gpu-rendering.md` separates cycles optix from the eevee vulkan backend. spot failure procedure. the instance is named amazon ec2 instance everywhere: `bin/blender-ec2`, `BLENDER_EC2_*` env vars, s3 prefix `blender-ec2/`, iac logical ids, file names. `bin/check-words` bans vague words in prose | public repo | callers of the old script name or old env var names must switch to the new names |
 | 2026-12-14 | `make state` (read only listing of instances, spot requests in both accounts, both regions), live resources table, cleanup of empty worktrees | public repo | items 1 to 6 of the open list |
 | 2026-12-14 | item 1: `docs/assets/rain-wave.webp` from 1093074 to 256020 bytes (24 frames, 3.2 s loop, alpha quality 60), `bin/shrink-webp`, rain guide updated. local only, no ec2 | public repo | item 2 to 6 |
 | 2026-12-14 | item 2: g6.xlarge spot run in jitsi us-west-2b. vulkan probe 13 s, optix frame 12 s, rain 433 s (peak 3456 mb), fiona 277 s (peak 2164 mb), all exit 0. probe engine name fixed to `BLENDER_EEVEE`. `examples/measure/measure.sh`. spot.md quota row relabeled | public repo | items 3 to 6 |
 | 2026-12-14 | #10: `docs/infrastructure-as-code.md` records the validator results, the spot block in both templates. no deploy | public repo | #9, #8 |
 | 2026-12-14 | readme opening, scope.md opening rewritten to say what the repo does. github about text rewritten. readme spot row matches spot.md | public repo | #9, #8 |
+| 2026-12-14 | #9: `docs/aws-mcp.md` run script rewritten for the sandbox (`call_boto3`, no `import boto3`), real tool output pasted | public repo | #8 |
 
 ## cleanup
 
