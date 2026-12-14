@@ -2,15 +2,15 @@
 
 `bin/blender-ec2` is bash around the aws cli. the same loop is five api calls, so the loop ports to any sdk. the
 python version is [`examples/aws-api/instance.py`](../examples/aws-api/instance.py), tested against the g5 instance on
-2026-12-13: `status` printed `state=running type=g5.2xlarge market=on-demand ssm=True`, and
-`run 'nvidia-smi -L'` printed `GPU 0: NVIDIA A10G` and exited 0.
+2026-12-13. `status` printed `state=running type=g5.2xlarge market=on-demand ssm=True`. `run 'nvidia-smi -L'` printed
+`GPU 0: NVIDIA A10G`. the command exited 0.
 
 | step         | api call                                              | iam action                                  |
 | ------------ | ----------------------------------------------------- | ------------------------------------------- |
 | start        | `ec2:StartInstances`, then the `instance_running` waiter | `ec2:StartInstances`, `ec2:DescribeInstances` |
-| wait for ssm | `ssm:DescribeInstanceInformation` until `PingStatus` is `Online` | `ssm:DescribeInstanceInformation` |
+| wait for aws systems manager | `ssm:DescribeInstanceInformation` until `PingStatus` is `Online` | `ssm:DescribeInstanceInformation` |
 | run          | `ssm:SendCommand` with `AWS-RunShellScript`, then poll `ssm:GetCommandInvocation` | `ssm:SendCommand`, `ssm:GetCommandInvocation` |
-| move files   | `s3:PutObject` and `s3:GetObject` on one prefix       | the same two                                |
+| move files   | `s3:PutObject`, `s3:GetObject` on one prefix          | the same two                                |
 | stop         | `ec2:StopInstances`                                   | `ec2:StopInstances`                         |
 
 the narrow driver policy that allows exactly these is [`iam/driver-policy.json`](../iam/driver-policy.json).
@@ -69,8 +69,8 @@ python3 examples/aws-api/instance.py down
 ## api behavior to plan for
 
 - `get_command_invocation` raises `InvocationDoesNotExist` for a second or two after `send_command`. retry the call.
-- ssm keeps only the first 24,000 characters of stdout in the response. grep blender's output on the instance
-  (`2>&1 | grep -E "POSE_|Traceback|rror:"`) or write a log to `out/` and pull the log with the tarball.
+- aws systems manager keeps only the first 24,000 characters of stdout in the response. grep blender's output on the instance
+  (`2>&1 | grep -E "POSE_|Traceback|rror:"`), or write a log to `out/`, then pull the log with the tarball.
 - `executionTimeout` is a string inside a list. the default is 3600 seconds. a render longer than that is killed.
-- the ssm agent comes online some seconds after the instance reaches `running`. wait for `Online` before the
+- the aws systems manager agent comes online some seconds after the instance reaches `running`. wait for `Online` before the
   first `send_command`, or the call fails with `InvalidInstanceId`.
