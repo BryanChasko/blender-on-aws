@@ -1,6 +1,6 @@
 // one blender gpu instance, the same design as provision/launch.sh and the cloudformation sample in
 // infra/cloudformation/blender-ec2.yaml. parameter names match that template, except the image: cdk resolves the
-// ssm parameter in code, so it has no ImageId parameter.
+// ssm parameter in code, so the stack has no ImageId parameter.
 import * as fs from 'fs';
 import * as path from 'path';
 import * as cdk from 'aws-cdk-lib';
@@ -22,12 +22,12 @@ export class BlenderEc2Stack extends cdk.Stack {
     const instanceName = new cdk.CfnParameter(this, 'InstanceName', {
       type: 'String',
       default: 'blender-ec2',
-      description: 'value of the Name tag on the instance and its volume.',
+      description: 'value of the Name tag on the instance and the root volume.',
     });
     const projectTag = new cdk.CfnParameter(this, 'ProjectTag', {
       type: 'String',
       default: 'blender-on-aws',
-      description: 'value of the Project tag on the instance and its volume.',
+      description: 'value of the Project tag on the instance and the root volume.',
     });
     const bucketName = new cdk.CfnParameter(this, 'BucketName', {
       type: 'String',

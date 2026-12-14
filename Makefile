@@ -13,7 +13,7 @@ check:
 	@$(MAKE) --no-print-directory iac
 	@echo "check ok"
 
-# iac: validate the three infrastructure-as-code samples under infra/. each sample has its own validator. the cdk
+# iac: validate the three infrastructure-as-code samples under infra/. each sample has a separate validator. the cdk
 # dependencies and the sam and cdk build output are removed at the end, so the docs scan in check never reads them.
 .PHONY: iac
 iac:

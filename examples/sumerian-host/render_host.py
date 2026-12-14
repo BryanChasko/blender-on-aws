@@ -1,11 +1,11 @@
-"""render an amazon sumerian host playing one of its animation clips, headless.
+"""render an amazon sumerian host playing one of the host animation clips, headless.
 
     $BLENDER -P render_host.py -- --rig fiona/fiona.gltf --anim stand_idle.glb --out out/frames \
         [--frames 48] [--step 2] [--size 540x720]
 
 the rigs and clips come from aws-samples/amazon-sumerian-hosts (branch mainline2.0), under
 packages/demos-babylon/src/character-assets/. every host in a bucket (adult_female, adult_male) shares one
-skeleton, so any clip from that bucket plays on any host in it.
+skeleton, so any clip from that bucket plays on any host in that bucket.
 """
 
 import argparse

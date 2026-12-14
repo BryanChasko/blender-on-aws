@@ -3,17 +3,17 @@
 #
 #   blender-ec2 up                       start the instance and wait until ssm answers
 #   blender-ec2 status                   instance state, setup result, gpu use
-#   blender-ec2 put <job> <local-dir>    tar a folder and upload it to s3 as the job's input
+#   blender-ec2 put <job> <local-dir>    tar a folder, upload the tarball to s3 as the job input
 #   blender-ec2 run <job> '<command>' [timeout-seconds]
 #                                        run a command on the instance in /root/jobs/<job>. inputs are in in/,
 #                                        write outputs to out/. $BLENDER is the vulkan headless command
-#   blender-ec2 get <job> <local-dir>    download the job's out/ tarball from s3 and unpack it
+#   blender-ec2 get <job> <local-dir>    download the job out/ tarball from s3, unpack the tarball
 #   blender-ec2 down                     stop the instance. the disk and the installed blender stay
 #
 # config, all required except BLENDER_EC2_PREFIX:
 #   BLENDER_EC2_INSTANCE_ID       instance id
-#   BLENDER_EC2_BUCKET   bucket the instance role and your role can both read and write
-#   BLENDER_EC2_PROFILE  aws cli profile for your calls
+#   BLENDER_EC2_BUCKET   bucket the instance role and the operator role can both read and write
+#   BLENDER_EC2_PROFILE  aws cli profile for the operator calls
 #   BLENDER_EC2_REGION   region of the instance
 #   BLENDER_EC2_BUCKET_REGION  region of the bucket (defaults to BLENDER_EC2_REGION)
 #   BLENDER_EC2_S3_PROFILE     profile for the s3 calls when another role owns the bucket (defaults to BLENDER_EC2_PROFILE)
@@ -45,7 +45,7 @@ ssm_online() {
     --query 'InstanceInformationList[0].PingStatus' --output text 2>/dev/null)" = "Online" ]
 }
 
-# send one shell script, wait for it, print its output, return its exit code.
+# send one shell script, wait for the command, print the command output, return the command exit code.
 remote() {
   local script="$1" timeout="${2:-1800}" cid status params
   params=$(python3 -c 'import json,sys; print(json.dumps({"commands": [sys.stdin.read()], "executionTimeout": [sys.argv[1]]}))' "$timeout" <<<"$script")
@@ -81,7 +81,7 @@ case "$1" in
     case "$s" in
       stopped) ec2 start-instances --instance-ids "$BLENDER_EC2_INSTANCE_ID" --query 'StartingInstances[0].CurrentState.Name' --output text ;;
       running | pending) ;;
-      *) echo "instance is ${s}, wait for it to settle and run up again" >&2; exit 1 ;;
+      *) echo "instance is ${s}, wait for the state to settle, then run up again" >&2; exit 1 ;;
     esac
     for _ in $(seq 1 60); do ssm_online && { echo "up: ${BLENDER_EC2_INSTANCE_ID} online"; exit 0; }; sleep 10; done
     echo "instance did not reach ssm online in 10 minutes" >&2; exit 1 ;;

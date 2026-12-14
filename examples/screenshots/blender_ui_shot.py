@@ -6,7 +6,7 @@
     for f in out/ui/*.xwd; do python3 xwd2png.py "$f" "${f%.xwd}.webp" && rm "$f"; done
 
 the instance has no display, so xvfb provides a virtual one and the interface draws with mesa's software opengl.
-__GLX_VENDOR_LIBRARY_NAME=mesa keeps the nvidia driver's glx library from claiming a display it cannot drive. that
+__GLX_VENDOR_LIBRARY_NAME=mesa keeps the nvidia driver's glx library from claiming a display the nvidia driver cannot drive. that
 is fine for a screenshot: the render step still goes through the a10g with cycles optix.
 
 writes three xwd captures once the interface has drawn:
@@ -30,7 +30,7 @@ def args():
     p = argparse.ArgumentParser()
     p.add_argument("--out", required=True)
     p.add_argument("--rig", default="")
-    p.add_argument("--spec", default="", help="a pose_loop.py spec: its props, base rotations and camera are used")
+    p.add_argument("--spec", default="", help="a pose_loop.py spec: the spec props, base rotations and camera are used")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
 
 
@@ -47,11 +47,11 @@ def biggest_area(kind=None):
 
 def shot(name):
     """copy the x screen as xvfb last drew it. blender's own screen.screenshot read back an all-black buffer under
-    xvfb, and amazon linux 2023 packages neither xwd nor imagemagick, so xvfb is started with -fbdir and keeps its
+    xvfb, and amazon linux 2023 packages neither xwd nor imagemagick, so xvfb is started with -fbdir and keeps the
     framebuffer in a file (Xvfb_screen0, xwd format). xwd2png.py turns the copies into images afterwards."""
     os.makedirs(A.out, exist_ok=True)
     win = bpy.context.window
-    win.cursor_warp(win.width - 2, 2)  # xvfb draws the pointer into its framebuffer: park it in a corner
+    win.cursor_warp(win.width - 2, 2)  # xvfb draws the pointer into the framebuffer: park the pointer in a corner
     bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=3)
     src = os.path.join(os.environ["XVFB_FBDIR"], "Xvfb_screen0")
     dst = f"{A.out.rstrip('/')}/{name}.xwd"
@@ -138,7 +138,7 @@ def render_and_show():
     area.spaces.active.image = bpy.data.images["Render Result"]
 
 
-# (step, seconds to wait before the next one). material preview compiles its shaders in software opengl, which
+# (step, seconds to wait before the next one). material preview compiles the shaders in software opengl, which
 # takes a while on a production rig, so the viewport gets the longest wait.
 STEPS = [(frame_rig, 25.0), (lambda: shot("viewport"), 2.0), (show_prefs, 3.0), (lambda: shot("preferences"), 2.0),
          (render_and_show, 4.0), (lambda: shot("render"), 2.0)]

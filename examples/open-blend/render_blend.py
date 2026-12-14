@@ -1,4 +1,4 @@
-"""open any .blend headless and render a turntable of what is visible in it.
+"""open any .blend headless and render a turntable of the visible meshes.
 
     $BLENDER --enable-autoexec <file.blend> -P render_blend.py -- --out out/turn [--frames 24] [--size 720x720]
         [--engine eevee|cycles] [--collection NAME] [--simplify LEVELS]
@@ -7,8 +7,8 @@ made for production character files such as the blender studio character library
 and the fuzzypixel short-film rigs in aws-samples/nimblestudio-demo-assets. those files ship rigs, not shots: there
 is often no camera and no light, and rig ui scripts need --enable-autoexec to build their drivers.
 
-the script frames the bounding box of every visible mesh, orbits a new camera around it once, and adds a three-point
-light rig only when the file has no lights of its own.
+the script frames the bounding box of every visible mesh, orbits a new camera around that bounding box once, and adds a three-point
+light rig only when the file has no lights.
 """
 
 import argparse

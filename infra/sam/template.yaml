@@ -52,10 +52,10 @@ Resources:
           Type: Schedule
           Properties:
             Schedule: rate(15 minutes)
-            Description: check the blender instance for idle and stop it when idle.
+            Description: check the blender instance for idle, stop the instance when idle.
             State: ENABLED
 
 Outputs:
   StopIdleInstanceFunctionName:
-    Description: name of the idle check function. invoke it by hand with the aws lambda invoke command in docs/infrastructure-as-code.md.
+    Description: name of the idle check function. invoke the function by hand with the aws lambda invoke command in docs/infrastructure-as-code.md.
     Value: !Ref StopIdleInstanceFunction

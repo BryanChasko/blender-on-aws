@@ -162,7 +162,7 @@ def main():
         root.keyframe_insert("location", frame=f)
 
     # frame what was built: the emblem's full swing plus the title, with a margin. the image keeps the height from
-    # --size and takes its width from the content, so nothing clips and no half of the banner sits empty.
+    # --size and takes the width from the content, so nothing clips and no half of the banner sits empty.
     lo, hi = bounds(scene, frames)
     w_px, h_px = (int(x) for x in a.size.split("x"))
     span_x, span_z = (hi.x - lo.x) * 1.08, (hi.z - lo.z) * 1.35

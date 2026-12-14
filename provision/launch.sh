@@ -1,5 +1,5 @@
 #!/bin/bash
-# one-time launch of a persistent spot blender gpu instance. run it with an admin role, once.
+# one-time launch of a persistent spot blender gpu instance. run this script with an admin role, once.
 # after this, day-to-day work only needs start, stop and ssm send-command (see bin/blender-ec2).
 #
 #   provision/launch.sh <profile> <region> <subnet-id> <instance-profile-name> [instance-type] [name]

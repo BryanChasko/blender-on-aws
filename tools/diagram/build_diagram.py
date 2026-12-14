@@ -3,7 +3,7 @@
 
 usage: python3 tools/diagram/build_diagram.py [--icons DIR] [--out FILE]
 
-stdlib only. each icon svg is inlined unmodified as a nested <svg> at its 48 or 32 px size. only the
+stdlib only. each icon svg is inlined unmodified as a nested <svg> at the native 48 or 32 px size. only the
 element ids and the references to them are prefixed, so ids stay unique across icons. the output has no
 external references and no animation. the card is opaque white, so the text colors read the same in
 github light and dark mode.
@@ -106,7 +106,7 @@ def arrow(d, dashed=False):
 
 
 def tag(x, y, s, size=11, anchor="start"):
-    """label with a white backing so a border line behind it does not cut the text."""
+    """label with a white backing so a border line behind the label does not cut the text."""
     w = round(len(s) * size * 0.56) + 6
     left = x - w // 2 if anchor == "middle" else x - 3
     return (

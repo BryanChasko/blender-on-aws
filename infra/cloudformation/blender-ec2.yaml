@@ -8,11 +8,11 @@ Parameters:
   InstanceName:
     Type: String
     Default: blender-ec2
-    Description: value of the Name tag on the instance and its volume.
+    Description: value of the Name tag on the instance and the root volume.
   ProjectTag:
     Type: String
     Default: blender-on-aws
-    Description: value of the Project tag on the instance and its volume.
+    Description: value of the Project tag on the instance and the root volume.
   BucketName:
     Type: String
     AllowedPattern: "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"

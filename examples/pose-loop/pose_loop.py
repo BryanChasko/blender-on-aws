@@ -1,4 +1,4 @@
-"""animate a production rig through its own fk controls and render a seamless loop, headless.
+"""animate a production rig through the rig fk controls and render a seamless loop, headless.
 
     $BLENDER --enable-autoexec <file.blend> -P pose_loop.py -- --spec spec.json --out out/frames
         [--frames 48] [--still 1,13,25] [--size 640x800] [--samples 64] [--engine cycles|eevee]

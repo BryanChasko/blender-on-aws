@@ -1,4 +1,4 @@
-"""play an amazon sumerian host gesture the way the hosts engine does, and render it on a transparent background.
+"""play an amazon sumerian host gesture the way the hosts engine does, and render the result on a transparent background.
 
     $BLENDER -P render_gesture.py -- --rig fiona/fiona.gltf --idle stand_idle.glb --gestures gesture.glb \
         --gesture wave --out out/frames [--size 640x800] [--step 2] [--samples 64]
