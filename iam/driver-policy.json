@@ -2,7 +2,7 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "StartStopTaggedBoxes",
+      "Sid": "StartStopTaggedInstances",
       "Effect": "Allow",
       "Action": ["ec2:StartInstances", "ec2:StopInstances"],
       "Resource": "arn:aws:ec2:<region>:<account-id>:instance/*",
@@ -21,7 +21,7 @@
       "Resource": "arn:aws:ssm:<region>::document/AWS-RunShellScript"
     },
     {
-      "Sid": "RunOnTaggedBoxesOnly",
+      "Sid": "RunOnTaggedInstancesOnly",
       "Effect": "Allow",
       "Action": "ssm:SendCommand",
       "Resource": "arn:aws:ec2:<region>:<account-id>:instance/*",
@@ -31,7 +31,7 @@
       "Sid": "JobTarballs",
       "Effect": "Allow",
       "Action": ["s3:GetObject", "s3:PutObject", "s3:AbortMultipartUpload"],
-      "Resource": "arn:aws:s3:::<bucket>/blender-box/*"
+      "Resource": "arn:aws:s3:::<bucket>/blender-ec2/*"
     }
   ]
 }

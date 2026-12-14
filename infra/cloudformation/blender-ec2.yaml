@@ -1,13 +1,13 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  one blender gpu box, the same design as provision/launch.sh: instance role and profile, a launch template
+  one blender gpu instance, the same design as provision/launch.sh: instance role and profile, a launch template
   (ssm ami, 100 gb gp3 root, imdsv2, user data from provision/user-data.sh, spot or on-demand), one instance
   in the given subnet, and the narrow driver policy from iam/driver-policy.json. no key pair, no inbound rules.
 
 Parameters:
-  BoxName:
+  InstanceName:
     Type: String
-    Default: blender-box
+    Default: blender-ec2
     Description: value of the Name tag on the instance and its volume.
   ProjectTag:
     Type: String
@@ -17,7 +17,7 @@ Parameters:
     Type: String
     AllowedPattern: "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"
     ConstraintDescription: must be a lowercase s3 bucket name.
-    Description: bucket the box and the driver role read and write under blender-box/.
+    Description: bucket the instance and the driver role read and write under blender-ec2/.
   SubnetId:
     Type: AWS::EC2::Subnet::Id
     Description: subnet with a route out (public ip or nat), so first boot can download blender.
@@ -44,7 +44,7 @@ Conditions:
   IsSpot: !Equals [!Ref MarketType, spot]
 
 Resources:
-  BoxRole:
+  BlenderInstanceRole:
     Type: AWS::IAM::Role
     Properties:
       AssumeRolePolicyDocument:
@@ -67,13 +67,13 @@ Resources:
                   - s3:GetObject
                   - s3:PutObject
                   - s3:AbortMultipartUpload
-                Resource: !Sub arn:${AWS::Partition}:s3:::${BucketName}/blender-box/*
+                Resource: !Sub arn:${AWS::Partition}:s3:::${BucketName}/blender-ec2/*
 
-  BoxInstanceProfile:
+  BlenderInstanceProfile:
     Type: AWS::IAM::InstanceProfile
     Properties:
       Roles:
-        - !Ref BoxRole
+        - !Ref BlenderInstanceRole
 
   DriverPolicy:
     Type: AWS::IAM::ManagedPolicy
@@ -82,7 +82,7 @@ Resources:
       PolicyDocument:
         Version: "2012-10-17"
         Statement:
-          - Sid: StartStopTaggedBoxes
+          - Sid: StartStopTaggedInstances
             Effect: Allow
             Action:
               - ec2:StartInstances
@@ -104,7 +104,7 @@ Resources:
             Effect: Allow
             Action: ssm:SendCommand
             Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}::document/AWS-RunShellScript
-          - Sid: RunOnTaggedBoxesOnly
+          - Sid: RunOnTaggedInstancesOnly
             Effect: Allow
             Action: ssm:SendCommand
             Resource: !Sub arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*
@@ -117,16 +117,16 @@ Resources:
               - s3:GetObject
               - s3:PutObject
               - s3:AbortMultipartUpload
-            Resource: !Sub arn:${AWS::Partition}:s3:::${BucketName}/blender-box/*
+            Resource: !Sub arn:${AWS::Partition}:s3:::${BucketName}/blender-ec2/*
 
-  BoxLaunchTemplate:
+  BlenderLaunchTemplate:
     Type: AWS::EC2::LaunchTemplate
     Properties:
       LaunchTemplateData:
         ImageId: !Ref ImageId
         InstanceType: !Ref InstanceType
         IamInstanceProfile:
-          Name: !Ref BoxInstanceProfile
+          Name: !Ref BlenderInstanceProfile
         BlockDeviceMappings:
           - DeviceName: /dev/xvda
             Ebs:
@@ -147,18 +147,18 @@ Resources:
           - ResourceType: volume
             Tags:
               - Key: Name
-                Value: !Ref BoxName
+                Value: !Ref InstanceName
               - Key: Project
                 Value: !Ref ProjectTag
         UserData: !Base64 |
           #!/bin/bash
-          # first-boot install for a blender box on amazon linux 2023: the deep learning base oss nvidia driver ami for a gpu
-          # box, or the plain amazon linux 2023 ami for a cpu box.
+          # first-boot install for a blender instance on amazon linux 2023: the deep learning base oss nvidia driver ami for a gpu
+          # instance, or the plain amazon linux 2023 ami for a cpu instance.
           # installs blender 5.2 lts under /opt, the x11 and gl libraries blender links against (no x server), the vulkan
-          # loader and tools, then renders one probe frame on the gpu and writes the result to /root/blender-box-ready.
-          # cloud-init runs this as root once. the log is /var/log/blender-box-setup.log.
+          # loader and tools, then renders one probe frame on the gpu and writes the result to /root/blender-ec2-ready.
+          # cloud-init runs this as root once. the log is /var/log/blender-ec2-setup.log.
           set -euo pipefail
-          exec > >(tee -a /var/log/blender-box-setup.log) 2>&1
+          exec > >(tee -a /var/log/blender-ec2-setup.log) 2>&1
 
           BLENDER_VERSION="${BLENDER_VERSION:-5.2.5}"
           BLENDER_SERIES="${BLENDER_VERSION%.*}"
@@ -183,7 +183,7 @@ Resources:
           mkdir -p /root/xdg /root/jobs
           chmod 700 /root/xdg
 
-          cat >/etc/profile.d/blender-box.sh <<'EOF'
+          cat >/etc/profile.d/blender-ec2.sh <<'EOF'
           export HOME=/root
           export XDG_RUNTIME_DIR=/root/xdg
           export BLENDER="env -u DISPLAY /usr/local/bin/blender -b --factory-startup --gpu-backend vulkan --python-exit-code 1"
@@ -191,16 +191,16 @@ Resources:
 
           export HOME=/root XDG_RUNTIME_DIR=/root/xdg
           if ! command -v nvidia-smi >/dev/null 2>&1; then
-            # cpu box: no gpu probe. one small cycles cpu frame proves blender loads and renders.
+            # cpu instance: no gpu probe. one small cycles cpu frame proves blender loads and renders.
             start=$(date +%s)
             /usr/local/bin/blender -b --factory-startup --python-exit-code 1 --python-expr "import bpy; s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=16; s.render.resolution_x=320; s.render.resolution_y=180; s.render.filepath='/root/probe.png'; bpy.ops.render.render(write_still=True)"
-            echo "READY cpu blender=${BLENDER_VERSION} probe_seconds=$(($(date +%s) - start)) cores=$(nproc)" | tee /root/blender-box-ready
-            sed -i 's/ --gpu-backend vulkan//' /etc/profile.d/blender-box.sh
+            echo "READY cpu blender=${BLENDER_VERSION} probe_seconds=$(($(date +%s) - start)) cores=$(nproc)" | tee /root/blender-ec2-ready
+            sed -i 's/ --gpu-backend vulkan//' /etc/profile.d/blender-ec2.sh
             echo "setup end $(date -u +%FT%TZ)"
             exit 0
           fi
 
-          # gpu box probe: one eevee frame over vulkan while sampling the gpu. pass means the gpu did work.
+          # gpu instance probe: one eevee frame over vulkan while sampling the gpu. pass means the gpu did work.
           nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader | tee /root/gpu.txt
           vulkaninfo --summary 2>/dev/null | grep -iE 'deviceName|driverName' | tee -a /root/gpu.txt || true
           ( for _ in 1 2 3 4 5 6 7 8; do nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader,nounits; sleep 1; done ) >/root/gpu-samples.txt &
@@ -212,22 +212,22 @@ Resources:
           wait "$SAMPLER" || true
           peak=$(awk -F', *' '{ if ($2 > m) m = $2 } END { print m + 0 }' /root/gpu-samples.txt)
           if [ -s /root/probe.png ] && [ "$peak" -gt 50 ]; then
-            echo "READY blender=${BLENDER_VERSION} probe_seconds=$((end - start)) gpu_peak_mib=${peak}" | tee /root/blender-box-ready
+            echo "READY blender=${BLENDER_VERSION} probe_seconds=$((end - start)) gpu_peak_mib=${peak}" | tee /root/blender-ec2-ready
           else
-            echo "PROBE_FAILED probe_seconds=$((end - start)) gpu_peak_mib=${peak}" | tee /root/blender-box-ready
+            echo "PROBE_FAILED probe_seconds=$((end - start)) gpu_peak_mib=${peak}" | tee /root/blender-ec2-ready
           fi
           echo "setup end $(date -u +%FT%TZ)"
 
-  BoxInstance:
+  BlenderInstance:
     Type: AWS::EC2::Instance
     Properties:
       LaunchTemplate:
-        LaunchTemplateId: !Ref BoxLaunchTemplate
-        Version: !GetAtt BoxLaunchTemplate.LatestVersionNumber
+        LaunchTemplateId: !Ref BlenderLaunchTemplate
+        Version: !GetAtt BlenderLaunchTemplate.LatestVersionNumber
       SubnetId: !Ref SubnetId
       Tags:
         - Key: Name
-          Value: !Ref BoxName
+          Value: !Ref InstanceName
         - Key: Project
           Value: !Ref ProjectTag
         - Key: gpu-pool
@@ -235,11 +235,11 @@ Resources:
 
 Outputs:
   InstanceId:
-    Description: instance id of the box. pass it to bin/blender-box as BOX_ID.
-    Value: !Ref BoxInstance
+    Description: id of the blender ec2 instance. pass the id to bin/blender-ec2 as BLENDER_EC2_INSTANCE_ID.
+    Value: !Ref BlenderInstance
   InstanceProfileName:
     Description: instance profile name, for the launch template or for provision/launch.sh.
-    Value: !Ref BoxInstanceProfile
+    Value: !Ref BlenderInstanceProfile
   DriverPolicyArn:
     Description: managed policy a restricted session role attaches.
     Value: !Ref DriverPolicy

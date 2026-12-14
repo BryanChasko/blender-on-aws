@@ -1,15 +1,15 @@
 #!/bin/bash
-# one-time launch of a persistent spot blender gpu box. run it with an admin role, once.
-# after this, day-to-day work only needs start, stop and ssm send-command (see bin/blender-box).
+# one-time launch of a persistent spot blender gpu instance. run it with an admin role, once.
+# after this, day-to-day work only needs start, stop and ssm send-command (see bin/blender-ec2).
 #
 #   provision/launch.sh <profile> <region> <subnet-id> <instance-profile-name> [instance-type] [name]
 #
-# defaults: g5.xlarge, name blender-box. env MARKET=ondemand launches on-demand instead of persistent spot.
-# env AMI_PARAM picks the image: the default is the nvidia deep learning base ami; for a cpu box use
+# defaults: g5.xlarge, name blender-ec2. env MARKET=ondemand launches on-demand instead of persistent spot.
+# env AMI_PARAM picks the image: the default is the nvidia deep learning base ami; for a cpu instance use
 # AMI_PARAM=/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64. env AMI=<ami-id> skips the
 # parameter lookup, for roles without ssm:GetParameter. env PROJECT sets the Project tag (default blender-on-aws),
-# for roles whose RunInstances allow names a required tag value. the subnet must give the box a route out (a default subnet with a public
-# ip, or a private subnet with nat) so first boot can download blender. no key pair and no inbound rules: the box is
+# for roles whose RunInstances allow names a required tag value. the subnet must give the instance a route out (a default subnet with a public
+# ip, or a private subnet with nat) so first boot can download blender. no key pair and no inbound rules: the instance is
 # reached only through ssm.
 set -euo pipefail
 
@@ -18,7 +18,7 @@ if [ "$#" -lt 4 ]; then
   exit 2
 fi
 PROFILE="$1" REGION="$2" SUBNET="$3" INSTANCE_PROFILE="$4"
-TYPE="${5:-g5.xlarge}" NAME="${6:-blender-box}"
+TYPE="${5:-g5.xlarge}" NAME="${6:-blender-ec2}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 AMI_PARAM="${AMI_PARAM:-/aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-amazon-linux-2023/latest/ami-id}"

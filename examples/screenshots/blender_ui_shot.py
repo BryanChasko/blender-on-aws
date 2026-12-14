@@ -1,11 +1,11 @@
-"""take real screenshots of the blender interface running on an ec2 box with no monitor.
+"""take real screenshots of the blender interface running on an ec2 instance with no monitor.
 
     mkdir -p fb && XVFB_FBDIR=$PWD/fb __GLX_VENDOR_LIBRARY_NAME=mesa \
       xvfb-run -a -s "-screen 0 1600x900x24 -fbdir $PWD/fb" blender --factory-startup --enable-autoexec <file.blend> \
         -P blender_ui_shot.py -- --out out/ui [--rig RIG-rain] [--spec rain-wave.json]
     for f in out/ui/*.xwd; do python3 xwd2png.py "$f" "${f%.xwd}.webp" && rm "$f"; done
 
-the box has no display, so xvfb provides a virtual one and the interface draws with mesa's software opengl.
+the instance has no display, so xvfb provides a virtual one and the interface draws with mesa's software opengl.
 __GLX_VENDOR_LIBRARY_NAME=mesa keeps the nvidia driver's glx library from claiming a display it cannot drive. that
 is fine for a screenshot: the render step still goes through the a10g with cycles optix.
 

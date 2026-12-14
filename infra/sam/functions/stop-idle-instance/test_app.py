@@ -1,4 +1,4 @@
-"""unit tests for stop-idle-box. no aws calls: boto3 is replaced by a stub before app is imported."""
+"""unit tests for stop-idle-instance. no aws calls: boto3 is replaced by a stub before app is imported."""
 import sys
 from types import SimpleNamespace
 from unittest import mock

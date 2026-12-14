@@ -1,7 +1,7 @@
-# drive the box with the aws api
+# drive the instance with the aws api
 
-`bin/blender-box` is bash around the aws cli. the same loop is five api calls, so it ports to any sdk. the
-python version is [`examples/aws-api/box.py`](../examples/aws-api/box.py), tested against the g5 box on
+`bin/blender-ec2` is bash around the aws cli. the same loop is five api calls, so the loop ports to any sdk. the
+python version is [`examples/aws-api/instance.py`](../examples/aws-api/instance.py), tested against the g5 instance on
 2026-12-13: `status` printed `state=running type=g5.2xlarge market=on-demand ssm=True`, and
 `run 'nvidia-smi -L'` printed `GPU 0: NVIDIA A10G` and exited 0.
 
@@ -19,24 +19,24 @@ the narrow driver policy that allows exactly these is [`iam/driver-policy.json`]
 
 ```bash
 P="--profile my-profile --region us-west-2"
-aws ec2 start-instances --instance-ids "$BOX_ID" $P
-aws ec2 wait instance-running --instance-ids "$BOX_ID" $P
+aws ec2 start-instances --instance-ids "$BLENDER_EC2_INSTANCE_ID" $P
+aws ec2 wait instance-running --instance-ids "$BLENDER_EC2_INSTANCE_ID" $P
 
-cid=$(aws ssm send-command --instance-ids "$BOX_ID" --document-name AWS-RunShellScript \
+cid=$(aws ssm send-command --instance-ids "$BLENDER_EC2_INSTANCE_ID" --document-name AWS-RunShellScript \
   --parameters 'commands=["nvidia-smi -L"]' --query Command.CommandId --output text $P)
-aws ssm wait command-executed --command-id "$cid" --instance-id "$BOX_ID" $P
-aws ssm get-command-invocation --command-id "$cid" --instance-id "$BOX_ID" \
+aws ssm wait command-executed --command-id "$cid" --instance-id "$BLENDER_EC2_INSTANCE_ID" $P
+aws ssm get-command-invocation --command-id "$cid" --instance-id "$BLENDER_EC2_INSTANCE_ID" \
   --query StandardOutputContent --output text $P
 
-aws ec2 stop-instances --instance-ids "$BOX_ID" $P
+aws ec2 stop-instances --instance-ids "$BLENDER_EC2_INSTANCE_ID" $P
 ```
 
-`aws ssm wait command-executed` gives up after 100 seconds. a render runs longer, so `bin/blender-box` polls
+`aws ssm wait command-executed` gives up after 100 seconds. a render runs longer, so `bin/blender-ec2` polls
 `get-command-invocation` itself.
 
 ## boto3
 
-the core of `box.py`, one shell command on the box:
+the core of `instance.py`, one shell command on the instance:
 
 ```python
 import time
@@ -60,17 +60,17 @@ print(inv["Status"], inv["StandardOutputContent"])
 ```
 
 ```bash
-export BOX_ID=<instance-id> BOX_PROFILE=<profile> BOX_REGION=us-west-2
-python3 examples/aws-api/box.py up
-python3 examples/aws-api/box.py run 'nvidia-smi --query-gpu=name,memory.used --format=csv'
-python3 examples/aws-api/box.py down
+export BLENDER_EC2_INSTANCE_ID=<instance-id> BLENDER_EC2_PROFILE=<profile> BLENDER_EC2_REGION=us-west-2
+python3 examples/aws-api/instance.py up
+python3 examples/aws-api/instance.py run 'nvidia-smi --query-gpu=name,memory.used --format=csv'
+python3 examples/aws-api/instance.py down
 ```
 
-## things the api will do to you
+## api behavior to plan for
 
-- `get_command_invocation` raises `InvocationDoesNotExist` for a second or two after `send_command`. retry it.
-- ssm keeps only the first 24,000 characters of stdout in the response. grep blender's output on the box
-  (`2>&1 | grep -E "POSE_|Traceback|rror:"`) or write a log to `out/` and pull it with the tarball.
+- `get_command_invocation` raises `InvocationDoesNotExist` for a second or two after `send_command`. retry the call.
+- ssm keeps only the first 24,000 characters of stdout in the response. grep blender's output on the instance
+  (`2>&1 | grep -E "POSE_|Traceback|rror:"`) or write a log to `out/` and pull the log with the tarball.
 - `executionTimeout` is a string inside a list. the default is 3600 seconds. a render longer than that is killed.
 - the ssm agent comes online some seconds after the instance reaches `running`. wait for `Online` before the
-  first `send_command`, or it fails with `InvalidInstanceId`.
+  first `send_command`, or the call fails with `InvalidInstanceId`.

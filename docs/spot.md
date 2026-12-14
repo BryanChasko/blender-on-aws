@@ -1,21 +1,56 @@
-# spot, from what actually happened
+# run on spot
 
-every row is something that happened on these projects in nov and dec 2026, in us-west-2.
+spot costs less than on-demand and can be reclaimed or unavailable. this repo uses one persistent spot request that
+stops the instance on interruption, so the disk and the installed blender survive. the steps below handle each
+failure the request runs into.
 
-| what happened                                                                                              | what to do                                                                                                        |
-| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| a `g5.xlarge` spot box was reclaimed twice in one 90-minute window, then again 40 minutes later             | use a persistent request that stops on interruption. the disk stays, and `up` brings it back                       |
-| after an interruption the persistent request started the box again on its own when capacity returned       | that is the design. a box you meant to leave off will come back: stop it yourself, which disables the request      |
-| on-demand and spot both had no capacity for `g6.xlarge`, `g5.xlarge`, `g6.2xlarge` and `g5.2xlarge` in two zones | wait and retry. three minutes later a `g5.xlarge` spot came up, running in 12 s and on ssm in 23 s              |
-| spot in us-west-2 read $0.39 (`g6.xlarge`, 2d) to $0.83 (`g5.xlarge`, 2b) on one day                       | price each zone at launch. the cheapest zone moves day to day                                                     |
-| `modify-instance-attribute --instance-type` on a stopped spot instance: `UnsupportedOperation`             | size right the first time. `g5.2xlarge` (32 gb) unless the job is known small                                      |
-| the second spot launch failed with `MaxSpotInstanceCountExceeded`                                          | a stopped persistent spot instance still counts against the spot vcpu quota. cancel and terminate what you replace |
-| terminating a persistent spot instance without cancelling its request                                       | the request launches a new one. cancel the request first, then terminate                                          |
+## before launch
 
-## make work survive an interruption
+1. check the quota. "all g and vt spot instance requests" counts vcpus: 8 for one `g5.2xlarge`.
 
-- one job, one folder, one tarball in, one tarball out. a reclaimed box loses only the job in flight.
-- write outputs to `out/` as you go. a rerun of the same job name starts clean.
-- spot gives a two-minute warning on the instance metadata endpoint
-  (`/latest/meta-data/spot/instance-action`). a long batch can poll it and push partial results.
-- keep anything you cannot rebuild off the box. the box is a cache: blender, packages and downloaded assets.
+   ```bash
+   aws service-quotas get-service-quota --service-code ec2 --quota-code L-3819A6DF --profile <p> --region us-west-2
+   ```
+
+2. price the zones. the cheapest zone moves from day to day.
+
+   ```bash
+   aws ec2 describe-spot-price-history --instance-types g5.2xlarge --product-descriptions Linux/UNIX \
+     --start-time "$(date -u +%FT%TZ)" --profile <p> --region us-west-2
+   ```
+
+3. size the instance once. a spot instance cannot change type, even when stopped (`UnsupportedOperation`). take
+   `g5.2xlarge` (32 gb) unless the job is known to fit in 16 gb.
+
+## when a launch or a start fails
+
+| error                              | cause                                                       | do this                                                                                       |
+| ---------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `InsufficientInstanceCapacity`     | no spot capacity for that type in that zone right now       | retry every few minutes, or launch in a subnet in another zone. in one test capacity came back 3 minutes after a miss |
+| `MaxSpotInstanceCountExceeded`     | a stopped persistent spot instance still holds quota        | cancel the old request and terminate the old instance, or raise the quota                          |
+| `UnsupportedOperation` on resize   | spot instances cannot change type                           | launch a new instance of the right size, then remove the old one (below)                           |
+| `up` waits and ssm never comes online | the instance started but the agent has not registered yet     | wait for `PingStatus` `Online`. a fresh `g5.xlarge` takes about 25 s                          |
+
+on-demand (`MARKET=ondemand` in `provision/launch.sh`) skips the capacity wait at a higher hourly price. reserve on-demand
+for a deadline, not as the default.
+
+## while the instance runs
+
+- one job is one folder, one tarball in and one tarball out. an interruption loses only the job in flight.
+- write results to `out/` as they finish.
+- spot posts a two-minute warning on the instance metadata service at `/latest/meta-data/spot/instance-action`. a long batch
+  can poll that path and push partial results.
+- keep nothing on the instance that cannot be rebuilt. the instance is a cache of blender, packages and downloaded assets.
+- after an interruption the request starts the instance again when capacity returns. to keep the instance off, stop the instance by hand:
+  a user stop disables the request until the next `up`.
+
+## remove an instance
+
+cancel the request first. a persistent request replaces a terminated instance.
+
+```bash
+SIR=$(aws ec2 describe-instances --instance-ids <id> --query 'Reservations[0].Instances[0].SpotInstanceRequestId' \
+  --output text --profile <p> --region us-west-2)
+aws ec2 cancel-spot-instance-requests --spot-instance-request-ids "$SIR" --profile <p> --region us-west-2
+aws ec2 terminate-instances --instance-ids <id> --profile <p> --region us-west-2
+```

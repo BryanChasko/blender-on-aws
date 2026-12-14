@@ -61,7 +61,7 @@ def main():
     a = args()
     scene = bpy.context.scene
     if a.simplify >= 0:
-        # production rigs subdivide at render time; on a 16 gb box that alone can exhaust memory.
+        # production rigs subdivide at render time; on a 16 gb instance that alone can exhaust memory.
         scene.render.use_simplify = True
         scene.render.simplify_subdivision_render = a.simplify
         scene.render.simplify_subdivision = min(scene.render.simplify_subdivision, a.simplify)
@@ -111,7 +111,7 @@ def main():
         optix = [d for d in prefs.devices if d.type == "OPTIX"]
         for d in prefs.devices:
             d.use = d in optix
-        # a cpu box has no optix device: render on the cpu instead of failing.
+        # a cpu instance has no optix device: render on the cpu instead of failing.
         scene.cycles.device = "GPU" if optix else "CPU"
         scene.cycles.samples = 64
     else:

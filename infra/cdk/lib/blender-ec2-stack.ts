@@ -1,5 +1,5 @@
-// one blender gpu box, the same design as provision/launch.sh and the cloudformation sample in
-// infra/cloudformation/blender-box.yaml. parameter names match that template, except the image: cdk resolves the
+// one blender gpu instance, the same design as provision/launch.sh and the cloudformation sample in
+// infra/cloudformation/blender-ec2.yaml. parameter names match that template, except the image: cdk resolves the
 // ssm parameter in code, so it has no ImageId parameter.
 import * as fs from 'fs';
 import * as path from 'path';
@@ -11,17 +11,17 @@ import { Construct } from 'constructs';
 const AMI_PARAMETER =
   '/aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-amazon-linux-2023/latest/ami-id';
 
-// infra/cdk/lib -> repo root. the files are read at synth time, so the box runs the same first-boot script
+// infra/cdk/lib -> repo root. the files are read at synth time, so the instance runs the same first-boot script
 // and the driver policy matches iam/driver-policy.json.
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 
-export class BlenderBoxStack extends cdk.Stack {
+export class BlenderEc2Stack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    const boxName = new cdk.CfnParameter(this, 'BoxName', {
+    const instanceName = new cdk.CfnParameter(this, 'InstanceName', {
       type: 'String',
-      default: 'blender-box',
+      default: 'blender-ec2',
       description: 'value of the Name tag on the instance and its volume.',
     });
     const projectTag = new cdk.CfnParameter(this, 'ProjectTag', {
@@ -33,7 +33,7 @@ export class BlenderBoxStack extends cdk.Stack {
       type: 'String',
       allowedPattern: '^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$',
       constraintDescription: 'must be a lowercase s3 bucket name.',
-      description: 'bucket the box and the driver role read and write under blender-box/.',
+      description: 'bucket the instance and the driver role read and write under blender-ec2/.',
     });
     const subnetId = new cdk.CfnParameter(this, 'SubnetId', {
       type: 'AWS::EC2::Subnet::Id',
@@ -57,7 +57,7 @@ export class BlenderBoxStack extends cdk.Stack {
     });
 
     // the instance role: ssm for send-command, and s3 on one prefix for the job tarballs.
-    const boxRole = new iam.Role(this, 'BoxRole', {
+    const instanceRole = new iam.Role(this, 'BlenderInstanceRole', {
       assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com'),
       managedPolicies: [iam.ManagedPolicy.fromAwsManagedPolicyName('AmazonSSMManagedInstanceCore')],
       inlinePolicies: {
@@ -66,15 +66,15 @@ export class BlenderBoxStack extends cdk.Stack {
             new iam.PolicyStatement({
               sid: 'JobTarballs',
               actions: ['s3:GetObject', 's3:PutObject', 's3:AbortMultipartUpload'],
-              resources: [`arn:${cdk.Aws.PARTITION}:s3:::${bucketName.valueAsString}/blender-box/*`],
+              resources: [`arn:${cdk.Aws.PARTITION}:s3:::${bucketName.valueAsString}/blender-ec2/*`],
             }),
           ],
         }),
       },
     });
 
-    const instanceProfile = new iam.CfnInstanceProfile(this, 'BoxInstanceProfile', {
-      roles: [boxRole.roleName],
+    const instanceProfile = new iam.CfnInstanceProfile(this, 'BlenderInstanceProfile', {
+      roles: [instanceRole.roleName],
     });
 
     // the narrow driver policy: the same statements as iam/driver-policy.json, with the placeholders filled in.
@@ -92,7 +92,7 @@ export class BlenderBoxStack extends cdk.Stack {
     const image = ec2.MachineImage.fromSsmParameter(AMI_PARAMETER, { os: ec2.OperatingSystemType.LINUX });
     const userData = fs.readFileSync(path.join(REPO_ROOT, 'provision', 'user-data.sh'), 'utf8');
 
-    const launchTemplate = new ec2.CfnLaunchTemplate(this, 'BoxLaunchTemplate', {
+    const launchTemplate = new ec2.CfnLaunchTemplate(this, 'BlenderLaunchTemplate', {
       launchTemplateData: {
         imageId: image.getImage(this).imageId,
         instanceType: instanceType.valueAsString,
@@ -116,7 +116,7 @@ export class BlenderBoxStack extends cdk.Stack {
           {
             resourceType: 'volume',
             tags: [
-              { key: 'Name', value: boxName.valueAsString },
+              { key: 'Name', value: instanceName.valueAsString },
               { key: 'Project', value: projectTag.valueAsString },
             ],
           },
@@ -125,21 +125,21 @@ export class BlenderBoxStack extends cdk.Stack {
       },
     });
 
-    const instance = new ec2.CfnInstance(this, 'BoxInstance', {
+    const instance = new ec2.CfnInstance(this, 'BlenderInstance', {
       launchTemplate: {
         launchTemplateId: launchTemplate.ref,
         version: launchTemplate.attrLatestVersionNumber,
       },
       subnetId: subnetId.valueAsString,
       tags: [
-        { key: 'Name', value: boxName.valueAsString },
+        { key: 'Name', value: instanceName.valueAsString },
         { key: 'Project', value: projectTag.valueAsString },
         { key: 'gpu-pool', value: 'true' },
       ],
     });
 
     new cdk.CfnOutput(this, 'InstanceId', {
-      description: 'instance id of the box. pass it to bin/blender-box as BOX_ID.',
+      description: 'id of the blender ec2 instance. pass the id to bin/blender-ec2 as BLENDER_EC2_INSTANCE_ID.',
       value: instance.ref,
     });
     new cdk.CfnOutput(this, 'InstanceProfileName', {

@@ -32,7 +32,7 @@ def args():
 
 
 def bounds(scene, frames):
-    """world-space box around every visible mesh and text, over four points of the loop."""
+    """world-space bounding box around every visible mesh and text, over four points of the loop."""
     lo, hi = Vector((1e9, 1e9, 1e9)), Vector((-1e9, -1e9, -1e9))
     for f in (1, 1 + frames // 4, 1 + frames // 2, 1 + 3 * frames // 4):
         scene.frame_set(f)

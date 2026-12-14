@@ -89,7 +89,7 @@ def lines(x, y, items, step=16, **kw):
     return "\n".join(text(x, y + i * step, s, **kw) for i, s in enumerate(items))
 
 
-def box(x, y, w, h, rx=8, fill="none", stroke=RULE, dash=None, sw=1):
+def instance(x, y, w, h, rx=8, fill="none", stroke=RULE, dash=None, sw=1):
     d = f' stroke-dasharray="{dash}"' if dash else ""
     return (
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" '
@@ -132,13 +132,13 @@ def build(icons):
     )
     parts.append(text(40, 56, "blender on aws: architecture", size=20, weight="700"))
 
-    # session: the machine or sandbox that runs bin/blender-box
-    parts.append(box(40, 90, 240, 380, rx=10, fill="#f7f8f8", stroke="#aab7b8"))
+    # session: the machine or sandbox that runs bin/blender-ec2
+    parts.append(instance(40, 90, 240, 380, rx=10, fill="#f7f8f8", stroke="#aab7b8"))
     parts.append(
         lines(
             160,
             116,
-            ["your machine or", "a sandbox session"],
+            ["operator machine or", "sandbox session"],
             size=13,
             weight="700",
             anchor="middle",
@@ -146,12 +146,12 @@ def build(icons):
     )
     parts.append(place(ic.service("Developer-Tools", "AWS-CloudShell"), 136, 150))
     parts.append(text(160, 218, "AWS CloudShell", size=12, anchor="middle"))
-    parts.append(box(56, 240, 208, 84, rx=6, fill=INK, stroke=INK))
+    parts.append(instance(56, 240, 208, 84, rx=6, fill=INK, stroke=INK))
     parts.append(
         text(
             160,
             274,
-            "bin/blender-box",
+            "bin/blender-ec2",
             size=14,
             weight="700",
             anchor="middle",
@@ -180,19 +180,19 @@ def build(icons):
     )
 
     # aws cloud and region groups
-    parts.append(box(340, 80, 1020, 632, rx=12, stroke=INK, sw=1.2))
+    parts.append(instance(340, 80, 1020, 632, rx=12, stroke=INK, sw=1.2))
     parts.append(place(ic.group("AWS-Cloud_32"), 352, 88))
     parts.append(text(398, 110, "AWS cloud", size=13, weight="700"))
-    parts.append(box(370, 140, 960, 460, rx=10, stroke="#00a4a6", dash="7 5", sw=1.2))
+    parts.append(instance(370, 140, 960, 460, rx=10, stroke="#00a4a6", dash="7 5", sw=1.2))
     parts.append(place(ic.group("Region_32"), 378, 146))
     parts.append(text(418, 166, "region us-west-2", size=13, weight="700"))
 
     # default vpc and public subnet
-    parts.append(box(470, 320, 550, 250, rx=8, stroke="#248814", sw=1.2))
+    parts.append(instance(470, 320, 550, 250, rx=8, stroke="#248814", sw=1.2))
     parts.append(place(ic.group("Virtual-private-cloud-VPC_32"), 478, 326))
     parts.append(text(516, 347, "default vpc", size=12, weight="700"))
     parts.append(
-        box(490, 356, 510, 200, rx=6, fill="#f1f8ea", stroke="#7aa116", sw=1.2)
+        instance(490, 356, 510, 200, rx=6, fill="#f1f8ea", stroke="#7aa116", sw=1.2)
     )
     parts.append(place(ic.group("Public-subnet_32"), 500, 362))
     parts.append(text(538, 383, "public subnet", size=12, weight="700"))
@@ -210,7 +210,7 @@ def build(icons):
         )
     )
 
-    # amazon ec2 gpu box
+    # amazon ec2 gpu instance
     parts.append(place(ic.service("Compute", "Amazon-EC2"), 520, 408))
     parts.append(text(544, 476, "Amazon EC2", size=12, anchor="middle", weight="700"))
     parts.append(
@@ -220,7 +220,7 @@ def build(icons):
             [
                 "g5.2xlarge spot, persistent, stop on interruption",
                 "nvidia a10g, 24 gb",
-                "blender 5.2 vulkan, headless",
+                "blender 5.2 headless: cycles optix, eevee vulkan",
                 "no inbound rules",
             ],
             step=18,
@@ -238,9 +238,9 @@ def build(icons):
             1040,
             272,
             [
-                "prefix blender-box/<job>/",
-                "in.tar.gz: driver puts, box gets",
-                "out.tar.gz: box puts, driver gets",
+                "prefix blender-ec2/<job>/",
+                "in.tar.gz: driver puts, instance gets",
+                "out.tar.gz: instance puts, driver gets",
                 "read and written by both sides",
             ],
             step=18,
@@ -251,7 +251,7 @@ def build(icons):
 
     # optional side panel, dashed, not in the run path
     parts.append(
-        box(1040, 400, 290, 190, rx=8, fill="#fbfbfb", stroke=ARROW, dash="5 4")
+        instance(1040, 400, 290, 190, rx=8, fill="#fbfbfb", stroke=ARROW, dash="5 4")
     )
     parts.append(
         text(1056, 420, "optional, not in the run path", size=12, weight="700")
@@ -268,7 +268,7 @@ def build(icons):
         lines(
             1192,
             496,
-            ["AWS Lambda", "stop-idle-box"],
+            ["AWS Lambda", "stop-idle-instance"],
             step=14,
             size=11,
             anchor="middle",
@@ -276,7 +276,7 @@ def build(icons):
     )
     parts.append(text(1056, 548, "schedule runs the lambda, which calls", size=11))
     parts.append(text(1056, 562, "ssm and ec2 stop. an aws sam template", size=11))
-    parts.append(text(1056, 576, "can deploy it (optional).", size=11))
+    parts.append(text(1056, 576, "deploys the stopper (optional).", size=11))
 
     # iam, global, in the cloud group: two roles
     parts.append(
@@ -296,7 +296,7 @@ def build(icons):
             weight="700",
         )
     )
-    parts.append(box(560, 618, 340, 84, rx=8, fill="#ffffff", stroke="#aab7b8"))
+    parts.append(instance(560, 618, 340, 84, rx=8, fill="#ffffff", stroke="#aab7b8"))
     parts.append(text(574, 638, "driver role (the session)", size=12, weight="700"))
     parts.append(
         lines(
@@ -310,8 +310,8 @@ def build(icons):
             size=11,
         )
     )
-    parts.append(box(920, 618, 410, 84, rx=8, fill="#ffffff", stroke="#aab7b8"))
-    parts.append(text(934, 638, "box instance role", size=12, weight="700"))
+    parts.append(instance(920, 618, 410, 84, rx=8, fill="#ffffff", stroke="#aab7b8"))
+    parts.append(text(934, 638, "instance role", size=12, weight="700"))
     parts.append(
         lines(
             934,
@@ -344,7 +344,7 @@ def build(icons):
         text(
             40,
             748,
-            "outbound only: ssm and s3 traffic leaves the box over its default route. nothing connects in: "
+            "outbound only: ssm and s3 traffic leaves the instance over the subnet default route. nothing connects in: "
             "no inbound rules, no key pair, no ssh.",
             size=13,
         )
@@ -360,7 +360,7 @@ def build(icons):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
         f'role="img" aria-labelledby="title desc">'
         '<title id="title">blender on aws architecture</title>'
-        '<desc id="desc">one gpu box in a default vpc public subnet, driven over aws systems manager '
+        '<desc id="desc">one gpu instance in a default vpc public subnet, driven over aws systems manager '
         "and amazon s3 from a session, with iam roles and an optional stop schedule.</desc>"
     )
     return head + defs + "\n".join(parts) + "</svg>\n"
