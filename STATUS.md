@@ -23,6 +23,7 @@ other instances in both accounts belong to other projects. no gpu instance of th
 | 2026-12-14 | #10: `docs/infrastructure-as-code.md` records the validator results, the spot block in both templates. no deploy | public repo | #9, #8 |
 | 2026-12-14 | readme opening, scope.md opening rewritten to say what the repo does. github about text rewritten. readme spot row matches spot.md | public repo | #9, #8 |
 | 2026-12-14 | #9: `docs/aws-mcp.md` run script rewritten for the sandbox (`call_boto3`, no `import boto3`), real tool output pasted | public repo | #8 |
+| 2026-12-14 | #8: `docs/restricted-session.md` gains a policy simulator check, the verified allow, deny table for the two bench roles. no instance launched | public repo | bench role lists gpu types only: a cpu test instance from bench needs `t3.*` or `c7a.*` added to the bench role |
 
 ## cleanup
 

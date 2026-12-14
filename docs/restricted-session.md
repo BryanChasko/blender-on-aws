@@ -49,3 +49,39 @@ role, not the other way round:
    value the role's `RunInstances` condition requires as `PROJECT=<value>`, to `provision/launch.sh`. stop the instance
    at the end of the session. never terminate the instance. a terminated persistent spot instance is replaced unless the
    spot request is cancelled. the role cannot cancel the request. a user stop disables the request instead.
+
+## check a sandbox role before the first launch
+
+the iam policy simulator answers each permission question without launching anything. pass the context keys the
+role's conditions read (region, instance type, request tag, instance profile), or every answer comes back
+`implicitDeny`:
+
+```bash
+aws iam simulate-principal-policy --profile <admin-profile> --region us-west-2 \
+  --policy-source-arn arn:aws:iam::<account>:role/<sandbox-role> \
+  --action-names ec2:RunInstances --resource-arns 'arn:aws:ec2:us-west-2:<account>:instance/x' \
+  --context-entries ContextKeyName=aws:RequestedRegion,ContextKeyValues=us-west-2,ContextKeyType=string \
+    ContextKeyName=ec2:InstanceType,ContextKeyValues=g6.xlarge,ContextKeyType=string \
+    ContextKeyName=aws:RequestTag/Project,ContextKeyValues=<project-tag>,ContextKeyType=string \
+    ContextKeyName=ec2:InstanceProfile,ContextKeyValues=arn:aws:iam::<account>:instance-profile/<instance-profile>,ContextKeyType=string \
+  --query 'EvaluationResults[].[EvalActionName,EvalDecision]' --output text
+```
+
+verified 2026-12-14 by `aws iam simulate-principal-policy` against two browser sandbox roles: one that launches, one
+that only drives tagged instances.
+
+| call | launching role | driving role |
+| --- | --- | --- |
+| `ec2:RunInstances`, `g5.*` or `g6.*`, required tag, required instance profile | allowed | denied |
+| `ec2:RunInstances`, `t3.micro`, `c7a.2xlarge` | denied: the role lists gpu types only | denied |
+| `ec2:RunInstances` with another `Project` tag value | denied | denied |
+| `ec2:StartInstances`, `StopInstances`, `ssm:SendCommand` on a tagged instance | allowed | allowed |
+| the same calls on an instance with another tag | denied | denied |
+| `ec2:DescribeInstances`, `ssm:DescribeInstanceInformation`, `ssm:GetCommandInvocation` | allowed | allowed |
+| `ssm:GetParameter` (the ami lookup in `launch.sh`) | denied: pass `AMI=<ami-id>` | denied |
+| `ec2:CancelSpotInstanceRequests` | denied: stop, never terminate | denied |
+| `s3:GetObject`, `s3:PutObject` on the job prefix | denied: set `BLENDER_EC2_S3_PROFILE` to the driving role | allowed |
+
+the pair covers the whole loop: the launching role runs `provision/launch.sh` with `AMI`, `PROJECT` set, then
+`bin/blender-ec2 up, run, down`. the driving role moves the tarballs. a cpu instance for small jobs needs the
+cpu type in the launching role's `ec2:InstanceType` list first.
