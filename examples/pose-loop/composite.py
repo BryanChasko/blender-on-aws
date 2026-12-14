@@ -1,4 +1,4 @@
-"""alpha-over every rgba frame in a folder onto one static background plate, in place, on the box.
+"""alpha-over every rgba frame in a folder onto one static background plate, in place, on the instance.
     python3 composite.py <plate.png> <frames-dir>
 needs pillow (python3-pillow on amazon linux 2023)."""
 import glob

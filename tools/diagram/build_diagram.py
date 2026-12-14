@@ -3,10 +3,10 @@
 
 usage: python3 tools/diagram/build_diagram.py [--icons DIR] [--out FILE]
 
-stdlib only. each icon svg is inlined unmodified as a nested <svg> at its 48 or 32 px size. only the
-element ids and the references to them are prefixed, so ids stay unique across icons. the output has no
-external references and no animation. the card is opaque white, so the text colors read the same in
-github light and dark mode.
+stdlib only. each icon svg is inlined unmodified as a nested <svg> at the native 48 or 32 px size. only the
+element ids, with their references, are prefixed, so ids stay unique across icons. the output has no
+external references, no animation. the card is opaque white, so the text colors read the same in
+github light, dark mode.
 """
 
 import argparse
@@ -32,7 +32,7 @@ GRP = "Architecture-Group-Icons_07312026"
 
 
 class Icons:
-    """loads icon files and returns them as nested svg elements with unique ids."""
+    """loads icon files, returns them as nested svg elements with unique ids."""
 
     def __init__(self, base):
         self.base = Path(base)
@@ -89,7 +89,7 @@ def lines(x, y, items, step=16, **kw):
     return "\n".join(text(x, y + i * step, s, **kw) for i, s in enumerate(items))
 
 
-def box(x, y, w, h, rx=8, fill="none", stroke=RULE, dash=None, sw=1):
+def panel(x, y, w, h, rx=8, fill="none", stroke=RULE, dash=None, sw=1):
     d = f' stroke-dasharray="{dash}"' if dash else ""
     return (
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" '
@@ -106,7 +106,7 @@ def arrow(d, dashed=False):
 
 
 def tag(x, y, s, size=11, anchor="start"):
-    """label with a white backing so a border line behind it does not cut the text."""
+    """label with a white backing so a border line behind the label does not cut the text."""
     w = round(len(s) * size * 0.56) + 6
     left = x - w // 2 if anchor == "middle" else x - 3
     return (
@@ -126,19 +126,19 @@ def build(icons):
     ic = icons
     parts = []
 
-    # card and title
+    # card, title
     parts.append(
         f'<rect x="8" y="8" width="{W - 16}" height="{H - 16}" rx="16" fill="#ffffff" stroke="{RULE}" stroke-width="1"/>'
     )
     parts.append(text(40, 56, "blender on aws: architecture", size=20, weight="700"))
 
-    # session: the machine or sandbox that runs bin/blender-box
-    parts.append(box(40, 90, 240, 380, rx=10, fill="#f7f8f8", stroke="#aab7b8"))
+    # session: the machine or sandbox that runs bin/blender-ec2
+    parts.append(panel(40, 90, 240, 380, rx=10, fill="#f7f8f8", stroke="#aab7b8"))
     parts.append(
         lines(
             160,
             116,
-            ["your machine or", "a sandbox session"],
+            ["operator machine or", "sandbox session"],
             size=13,
             weight="700",
             anchor="middle",
@@ -146,12 +146,12 @@ def build(icons):
     )
     parts.append(place(ic.service("Developer-Tools", "AWS-CloudShell"), 136, 150))
     parts.append(text(160, 218, "AWS CloudShell", size=12, anchor="middle"))
-    parts.append(box(56, 240, 208, 84, rx=6, fill=INK, stroke=INK))
+    parts.append(panel(56, 240, 208, 84, rx=6, fill=INK, stroke=INK))
     parts.append(
         text(
             160,
             274,
-            "bin/blender-box",
+            "bin/blender-ec2",
             size=14,
             weight="700",
             anchor="middle",
@@ -174,25 +174,25 @@ def build(icons):
         lines(
             56,
             356,
-            ["every call names", "--profile and --region", "no ssh, no key pair"],
+            ["every call names", "--profile, --region", "no ssh, no key pair"],
             size=12,
         )
     )
 
-    # aws cloud and region groups
-    parts.append(box(340, 80, 1020, 632, rx=12, stroke=INK, sw=1.2))
+    # aws cloud, region groups
+    parts.append(panel(340, 80, 1020, 632, rx=12, stroke=INK, sw=1.2))
     parts.append(place(ic.group("AWS-Cloud_32"), 352, 88))
     parts.append(text(398, 110, "AWS cloud", size=13, weight="700"))
-    parts.append(box(370, 140, 960, 460, rx=10, stroke="#00a4a6", dash="7 5", sw=1.2))
+    parts.append(panel(370, 140, 960, 460, rx=10, stroke="#00a4a6", dash="7 5", sw=1.2))
     parts.append(place(ic.group("Region_32"), 378, 146))
     parts.append(text(418, 166, "region us-west-2", size=13, weight="700"))
 
-    # default vpc and public subnet
-    parts.append(box(470, 320, 550, 250, rx=8, stroke="#248814", sw=1.2))
+    # default vpc, public subnet
+    parts.append(panel(470, 320, 550, 250, rx=8, stroke="#248814", sw=1.2))
     parts.append(place(ic.group("Virtual-private-cloud-VPC_32"), 478, 326))
     parts.append(text(516, 347, "default vpc", size=12, weight="700"))
     parts.append(
-        box(490, 356, 510, 200, rx=6, fill="#f1f8ea", stroke="#7aa116", sw=1.2)
+        panel(490, 356, 510, 200, rx=6, fill="#f1f8ea", stroke="#7aa116", sw=1.2)
     )
     parts.append(place(ic.group("Public-subnet_32"), 500, 362))
     parts.append(text(538, 383, "public subnet", size=12, weight="700"))
@@ -210,7 +210,7 @@ def build(icons):
         )
     )
 
-    # amazon ec2 gpu box
+    # amazon ec2 gpu instance
     parts.append(place(ic.service("Compute", "Amazon-EC2"), 520, 408))
     parts.append(text(544, 476, "Amazon EC2", size=12, anchor="middle", weight="700"))
     parts.append(
@@ -220,7 +220,7 @@ def build(icons):
             [
                 "g5.2xlarge spot, persistent, stop on interruption",
                 "nvidia a10g, 24 gb",
-                "blender 5.2 vulkan, headless",
+                "blender 5.2 headless: cycles optix, eevee vulkan",
                 "no inbound rules",
             ],
             step=18,
@@ -228,7 +228,7 @@ def build(icons):
         )
     )
 
-    # amazon s3 bucket, both roles read and write the prefix
+    # amazon s3 bucket. both roles read, write the prefix
     parts.append(
         place(ic.service("Storage", "Amazon-Simple-Storage-Service"), 1080, 176)
     )
@@ -238,10 +238,10 @@ def build(icons):
             1040,
             272,
             [
-                "prefix blender-box/<job>/",
-                "in.tar.gz: driver puts, box gets",
-                "out.tar.gz: box puts, driver gets",
-                "read and written by both sides",
+                "prefix blender-ec2/<job>/",
+                "in.tar.gz: driver puts, instance gets",
+                "out.tar.gz: instance puts, driver gets",
+                "read, written by both sides",
             ],
             step=18,
             size=11,
@@ -251,7 +251,7 @@ def build(icons):
 
     # optional side panel, dashed, not in the run path
     parts.append(
-        box(1040, 400, 290, 190, rx=8, fill="#fbfbfb", stroke=ARROW, dash="5 4")
+        panel(1040, 400, 290, 190, rx=8, fill="#fbfbfb", stroke=ARROW, dash="5 4")
     )
     parts.append(
         text(1056, 420, "optional, not in the run path", size=12, weight="700")
@@ -268,15 +268,15 @@ def build(icons):
         lines(
             1192,
             496,
-            ["AWS Lambda", "stop-idle-box"],
+            ["AWS Lambda", "stop-idle-instance"],
             step=14,
             size=11,
             anchor="middle",
         )
     )
     parts.append(text(1056, 548, "schedule runs the lambda, which calls", size=11))
-    parts.append(text(1056, 562, "ssm and ec2 stop. an aws sam template", size=11))
-    parts.append(text(1056, 576, "can deploy it (optional).", size=11))
+    parts.append(text(1056, 562, "ssm, then ec2 stop. an aws sam template", size=11))
+    parts.append(text(1056, 576, "deploys the stopper (optional).", size=11))
 
     # iam, global, in the cloud group: two roles
     parts.append(
@@ -296,7 +296,7 @@ def build(icons):
             weight="700",
         )
     )
-    parts.append(box(560, 618, 340, 84, rx=8, fill="#ffffff", stroke="#aab7b8"))
+    parts.append(panel(560, 618, 340, 84, rx=8, fill="#ffffff", stroke="#aab7b8"))
     parts.append(text(574, 638, "driver role (the session)", size=12, weight="700"))
     parts.append(
         lines(
@@ -304,25 +304,25 @@ def build(icons):
             656,
             [
                 "start, stop, send-command on tag gpu-pool=true",
-                "get and put on the s3 prefix",
+                "get, put on the s3 prefix",
             ],
             step=16,
             size=11,
         )
     )
-    parts.append(box(920, 618, 410, 84, rx=8, fill="#ffffff", stroke="#aab7b8"))
-    parts.append(text(934, 638, "box instance role", size=12, weight="700"))
+    parts.append(panel(920, 618, 410, 84, rx=8, fill="#ffffff", stroke="#aab7b8"))
+    parts.append(text(934, 638, "instance role", size=12, weight="700"))
     parts.append(
         lines(
             934,
             656,
-            ["AmazonSSMManagedInstanceCore", "get and put on the s3 prefix"],
+            ["AmazonSSMManagedInstanceCore", "get, put on the s3 prefix"],
             step=16,
             size=11,
         )
     )
 
-    # numbered arrows, session to targets and back
+    # numbered arrows, session to targets, then back
     parts.append(arrow("M280 196 H1080"))  # 2 put in.tar.gz, session to s3
     parts.append(arrow("M1080 214 H280"))  # 4 get out.tar.gz, s3 to session
     parts.append(arrow("M280 300 H400"))  # 3 ssm send-command
@@ -344,7 +344,7 @@ def build(icons):
         text(
             40,
             748,
-            "outbound only: ssm and s3 traffic leaves the box over its default route. nothing connects in: "
+            "outbound only: ssm, s3 traffic leaves the instance over the subnet default route. nothing connects in: "
             "no inbound rules, no key pair, no ssh.",
             size=13,
         )
@@ -360,8 +360,8 @@ def build(icons):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
         f'role="img" aria-labelledby="title desc">'
         '<title id="title">blender on aws architecture</title>'
-        '<desc id="desc">one gpu box in a default vpc public subnet, driven over aws systems manager '
-        "and amazon s3 from a session, with iam roles and an optional stop schedule.</desc>"
+        '<desc id="desc">one gpu instance in a default vpc public subnet, driven over aws systems manager '
+        "with amazon s3 from an operator session. iam roles keep the sides apart. an optional schedule stops the instance.</desc>"
     )
     return head + defs + "\n".join(parts) + "</svg>\n"
 

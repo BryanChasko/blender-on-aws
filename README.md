@@ -1,9 +1,13 @@
 # blender on aws
 
-run blender headless on amazon ec2, drive it from anywhere with the aws cli, an sdk or an agent, and never open
-ssh. every character loop, banner and screenshot on this page was made by blender on one `g5.2xlarge` with no
-monitor, sent there and fetched back over aws systems manager and amazon s3. the same setup rendered the 157 asl sign clips in
-[blender-asl-cheremes-public](https://github.com/BryanChasko/blender-asl-cheremes-public) in about 12.5 minutes.
+run blender headless on one amazon ec2 gpu instance. aws systems manager carries every command. amazon s3 carries
+every file. the instance has no ssh, no key pair, no open port.
+
+this repo fits one person or one agent running batch jobs: exports, short renders, character loops. this repo is
+not a render farm. for queues with fleets, use [aws deadline cloud](https://aws.amazon.com/deadline-cloud/).
+[docs/scope.md](docs/scope.md) lists what this repo covers, plus what to use for everything else.
+
+status: experimental, one maintainer, no releases. pin a commit.
 
 <table>
   <tr>
@@ -12,147 +16,118 @@ monitor, sent there and fetched back over aws systems manager and amazon s3. the
     <td width="33%" align="center"><img src="docs/assets/mayu-garden.webp" width="100%" alt="mayu from the fuzzypixel short picchu waving on a garden path"></td>
   </tr>
   <tr>
-    <td valign="top"><b>fiona</b>, amazon sumerian hosts. the host engine's wave, added over her idle.<br>
+    <td valign="top"><b>fiona</b>, amazon sumerian hosts: a gesture layered over the idle.<br>
       <a href="docs/guides/fiona.md">guide</a> |
-      <a href="https://github.com/aws-samples/amazon-sumerian-hosts">source</a> (cc-by-4.0) |
-      <a href="examples/sumerian-host/render_gesture.py">script</a></td>
-    <td valign="top"><b>rain</b>, blender studio. posed through her cloudrig fk controls.<br>
+      <a href="https://github.com/aws-samples/amazon-sumerian-hosts">source</a> (cc-by-4.0)</td>
+    <td valign="top"><b>rain</b>, blender studio: a pose through the rig's fk controls.<br>
       <a href="docs/guides/rain.md">guide</a> |
-      <a href="https://studio.blender.org/characters/rain/v4/">source</a> |
-      <a href="examples/pose-loop/specs/rain-wave.json">spec</a><br>
+      <a href="https://studio.blender.org/characters/rain/v4/">source</a><br>
       <sub>rain rig (cc) blender foundation | studio.blender.org</sub></td>
-    <td valign="top"><b>mayu</b>, picchu by fuzzypixel. feet on an hdri projected as ground.<br>
+    <td valign="top"><b>mayu</b>, picchu by fuzzypixel: an hdri projected as ground.<br>
       <a href="docs/guides/mayu.md">guide</a> |
-      <a href="https://github.com/aws-samples/nimblestudio-demo-assets">source</a> (cc-by-nc-4.0) |
-      <a href="examples/pose-loop/specs/mayu-wave.json">spec</a></td>
+      <a href="https://github.com/aws-samples/nimblestudio-demo-assets">source</a> (cc-by-nc-4.0)</td>
   </tr>
 </table>
 
-contributor rules and the command list: [CONTRIBUTING.md](CONTRIBUTING.md). the long-form write-up:
-[blog/2026-12-13-blender-on-aws.md](blog/2026-12-13-blender-on-aws.md).
+every loop renders on a `g5.2xlarge` with cycles on optix. each guide lists the input files with the one command
+that reproduces the loop.
 
-## <img src="docs/assets/banner-opinion.webp" height="56" alt="the opinion">
+## <img src="docs/assets/banner-choose.webp" height="56" alt="1. choose an instance">
 
-| job                                                  | box                                          | why                                                                                        |
-| ---------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| production character files, comfyui and sdxl        | `g5.2xlarge` spot, a10g 24 gb, 32 gb ram     | mayu's render rig peaked at 21.9 gb of ram and was killed on 16 gb                         |
-| game-ready rigs, glb clips, thumbnails, short loops  | `g5.xlarge` spot, a10g 24 gb, 16 gb ram      | the asl batch box. fiona's idle: 24 frames in 34 s round trip                              |
-| glb export, bake checks, tests, small cycles jobs    | cpu box: `t3.large` or `c7a.2xlarge`         | no renderer needed. cycles cpu did 4 frames of rain in 16 s on 8 cores                     |
-| eevee or workbench on a cpu box                      | never                                        | software opengl: 170 s a frame against under 1 s on the a10g                               |
-| anything amd                                         | none                                         | ec2 has no amd gpu. `g4ad` is retired (launch restrictions since sep 2026, gone aug 2027)  |
+| job                                                                  | amazon ec2 instance                 | renderer                         |
+| -------------------------------------------------------------------- | ----------------------------------- | -------------------------------- |
+| production character files, render-time subdivision, comfyui with sdxl | `g5.2xlarge`: a10g 24 gb, 32 gb ram | cycles optix, eevee vulkan       |
+| game-ready rigs, glb clips, thumbnails, short loops                  | `g5.xlarge`: a10g 24 gb, 16 gb ram  | cycles optix, eevee vulkan       |
+| glb export, bake checks, tests, small cycles jobs                    | `t3.large` or `c7a.2xlarge`, no gpu | cycles cpu                       |
+| eevee or workbench without a gpu                                     | none                                | mesa software opengl, about 170 times slower |
 
-the rules that make it work:
+take `g5.2xlarge` when unsure. a spot instance cannot change type later. mayu's render rig needs 21.9 gb of ram.
+ec2 offers no amd gpu instance for this work: `g4ad` is retired. cpu instances:
+[docs/cpu-instances.md](docs/cpu-instances.md).
 
-1. **vulkan, no display.** `env -u DISPLAY blender -b --factory-startup --gpu-backend vulkan`. no xvfb for renders.
-   see [docs/vulkan-headless.md](docs/vulkan-headless.md).
-2. **ssm, no ssh.** no key pairs, no inbound rules. commands go through `ssm send-command`, files through s3. see
-   [docs/drive-over-ssm.md](docs/drive-over-ssm.md).
-3. **spot, persistent, stop on interruption.** the disk survives and one call starts it again. see
-   [docs/spot.md](docs/spot.md). when spot has no capacity, `MARKET=ondemand` launches the same box.
-4. **launch once, then start and stop.** a launch needs broad permissions. start, run and stop need three narrow
-   ones, so a sandbox or an agent session can drive the box without ever creating one. see
-   [docs/restricted-session.md](docs/restricted-session.md).
-5. **compress on the box.** frames become one animated webp before they leave it. mayu's 48 garden frames left the
-   box as one 221 kb file. see [`bin/pack-webp`](bin/pack-webp).
+## <img src="docs/assets/banner-provision.webp" height="56" alt="2. provision">
 
-## <img src="docs/assets/banner-start.webp" height="56" alt="start here">
+an admin role runs these steps once:
 
-1. provision the box once with an admin role: [docs/provision-gpu-box.md](docs/provision-gpu-box.md), or deploy one
-   of the stacks under [`infra/`](infra). first boot to a passing gpu probe took about 2.5 minutes.
-2. run jobs with [`bin/blender-box`](bin/blender-box):
+1. check the spot quota. pick a subnet with a route out: [docs/provision-gpu-instance.md](docs/provision-gpu-instance.md).
+2. launch the instance with the script, or deploy the aws cloudformation stack or the aws cdk stack under
+   [`infra/`](infra):
+
+   ```bash
+   provision/launch.sh <admin-profile> us-west-2 <subnet-id> <instance-profile-name> g5.2xlarge blender-ec2
+   ```
+
+3. wait for first boot. the user data installs blender 5.2 lts, then renders a gpu probe. first boot takes about
+   2.5 minutes.
+4. give each operator role [`iam/driver-policy.json`](iam/driver-policy.json). the policy allows start, stop,
+   run-command on instances tagged `gpu-pool=true`, plus get, put on one s3 prefix. nothing else.
+   [docs/restricted-session.md](docs/restricted-session.md) explains the admin-operator split.
+
+## <img src="docs/assets/banner-run.webp" height="56" alt="3. run a job">
 
 ```bash
-export BOX_ID=<instance-id> BOX_BUCKET=<bucket> BOX_PROFILE=<profile> BOX_REGION=us-west-2
-bin/blender-box up                                  # start it and wait for ssm
-bin/blender-box put demo ./scenes                   # tar a folder to s3 as job "demo"
-bin/blender-box run demo '$BLENDER -P in/render.py -- --out out/'
-bin/blender-box get demo ./out                      # pull out/ back
-bin/blender-box down                                # stop it, the disk stays
+export BLENDER_EC2_INSTANCE_ID=<instance-id> BLENDER_EC2_BUCKET=<bucket> \
+  BLENDER_EC2_PROFILE=<profile> BLENDER_EC2_REGION=us-west-2
+bin/blender-ec2 up                                  # start the instance, wait for ssm
+bin/blender-ec2 status                              # READY line, gpu use
+bin/blender-ec2 put demo ./scenes                   # folder -> s3 as job "demo"
+bin/blender-ec2 run demo '$BLENDER -P in/render.py -- --out out/'
+bin/blender-ec2 get demo ./out                      # out/ back from s3
+bin/blender-ec2 down                                # stop the instance; the disk stays
 ```
 
-3. recreate one of the three loops above from its guide. each guide lists the files to put and the one `run` line.
-4. read the lessons before the first big batch: [docs/spot.md](docs/spot.md), [docs/cpu-boxes.md](docs/cpu-boxes.md),
-   [docs/comfyui-on-ec2.md](docs/comfyui-on-ec2.md), [docs/assets.md](docs/assets.md).
+`$BLENDER` expands to `env -u DISPLAY blender -b --factory-startup --gpu-backend vulkan --python-exit-code 1`.
+the backend flag covers eevee, workbench, the interface. cycles selects optix in the job script. a wrong setting
+renders on the cpu with no error. probe every new instance: [docs/gpu-rendering.md](docs/gpu-rendering.md).
 
-## <img src="docs/assets/banner-architecture.webp" height="56" alt="architecture">
-
-<img src="docs/assets/architecture.svg" width="100%" alt="architecture: a session drives one ec2 gpu box in a public subnet through aws systems manager and amazon s3, with iam keeping the two roles apart">
-
-drawn with the official [aws architecture icons](https://aws.amazon.com/architecture/icons/) by a stdlib python
-script, [`tools/diagram/build_diagram.py`](tools/diagram/build_diagram.py). the numbered arrows are explained in
-[docs/architecture.md](docs/architecture.md).
-
-## <img src="docs/assets/banner-iac.webp" height="56" alt="infrastructure as code">
-
-the box in aws cloudformation and in aws cdk, plus an aws sam app that stops it when idle. every sample validates
-offline with `make iac` (cfn-lint, `sam validate --lint`,
-`sam build`, the function's tests, `cdk synth`). none of them is deployed by this repo.
-[docs/infrastructure-as-code.md](docs/infrastructure-as-code.md) has the deploy and delete commands.
+[`bin/pack-webp`](bin/pack-webp) packs frames on the instance before the frames cross the network. mayu's 48
+frames leave as one 221 kb animated webp. the ssm loop, output limits, timeouts:
+[docs/drive-over-ssm.md](docs/drive-over-ssm.md).
 
 <table>
   <tr>
-    <th width="33%">aws cloudformation</th>
-    <th width="33%">aws cdk (typescript)</th>
-    <th width="33%">aws sam</th>
+    <td width="33%"><a href="docs/assets/ui-viewport.webp"><img src="docs/assets/ui-viewport.webp" width="100%" alt="blender viewport on ec2 with the rain rig in pose mode"></a></td>
+    <td width="33%"><a href="docs/assets/ui-preferences.webp"><img src="docs/assets/ui-preferences.webp" width="100%" alt="blender preferences on ec2 listing the nvidia a10g as an optix device"></a></td>
+    <td width="33%"><a href="docs/assets/ui-render.webp"><img src="docs/assets/ui-render.webp" width="100%" alt="a cycles render of rain on the a10g, shown in blender's image editor"></a></td>
   </tr>
   <tr>
-    <td valign="top"><a href="infra/cloudformation/blender-box.yaml">blender-box.yaml</a>: box role, instance profile, launch template, one instance and the narrow driver policy.</td>
-    <td valign="top"><a href="infra/cdk/lib/blender-box-stack.ts">blender-box-stack.ts</a>: the same resources, with the user data read from <code>provision/user-data.sh</code>.</td>
-    <td valign="top"><a href="infra/sam/template.yaml">template.yaml</a>: a lambda function on an amazon eventbridge schedule that stops the box when blender is idle and the gpu is at 0 percent.</td>
+    <td>the rain rig in pose mode on the instance</td>
+    <td>cycles devices: optix on the a10g</td>
+    <td>a cycles optix render</td>
   </tr>
 </table>
 
-```yaml
-# infra/cloudformation/blender-box.yaml: imdsv2 only, and a persistent spot box that stops, not dies
-MetadataOptions:
-  HttpTokens: required
-  HttpEndpoint: enabled
-InstanceMarketOptions: !If
-  - IsSpot
-  - MarketType: spot
-    SpotOptions:
-      SpotInstanceType: persistent
-      InstanceInterruptionBehavior: stop
-  - !Ref AWS::NoValue
-```
+<sub>the interface runs on xvfb for these screenshots only. [`examples/screenshots`](examples/screenshots) holds the capture script.</sub>
 
-```typescript
-// infra/cdk/lib/blender-box-stack.ts: the box role can read and write job tarballs and nothing else in s3
-const boxRole = new iam.Role(this, 'BoxRole', {
-  assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com'),
-  managedPolicies: [iam.ManagedPolicy.fromAwsManagedPolicyName('AmazonSSMManagedInstanceCore')],
-  inlinePolicies: {
-    'job-tarballs': new iam.PolicyDocument({
-      statements: [
-        new iam.PolicyStatement({
-          sid: 'JobTarballs',
-          actions: ['s3:GetObject', 's3:PutObject', 's3:AbortMultipartUpload'],
-          resources: [`arn:${cdk.Aws.PARTITION}:s3:::${bucketName.valueAsString}/blender-box/*`],
-        }),
-      ],
-    }),
-  },
-});
-```
+## <img src="docs/assets/banner-spot.webp" height="56" alt="4. use spot">
 
-```yaml
-# infra/sam/template.yaml: check every 15 minutes, stop only on a clear idle answer
-Events:
-  CheckEvery15Minutes:
-    Type: Schedule
-    Properties:
-      Schedule: rate(15 minutes)
-```
+the launch script requests persistent spot that stops on interruption. the disk survives. `up` starts the
+instance again.
 
-## <img src="docs/assets/banner-mcp.webp" height="56" alt="aws mcp and the api">
+| event                                  | action                                                                 |
+| -------------------------------------- | ---------------------------------------------------------------------- |
+| `InsufficientInstanceCapacity`         | retry in a few minutes, or launch in a subnet in another zone          |
+| `MaxSpotInstanceCountExceeded`         | a stopped spot instance still holds quota: cancel the old request, terminate the old instance |
+| the instance type is wrong             | launch a new instance. spot instances cannot change type               |
+| removing an instance                   | cancel the spot request first, then terminate                          |
+| a session ends                         | `down`. a user stop also keeps the spot request from restarting the instance |
 
-the loop is five api calls: start, wait for ssm, send-command, get-command-invocation, stop. three ways to make them:
+`MARKET=ondemand` skips the capacity wait at a higher hourly price. reserve on-demand for deadlines.
+[docs/spot.md](docs/spot.md) holds the full procedure.
 
-| from             | how                                                                                       | doc                                    |
-| ---------------- | ----------------------------------------------------------------------------------------- | -------------------------------------- |
-| a shell          | [`bin/blender-box`](bin/blender-box), the aws cli under the hood                          | [drive-over-ssm.md](docs/drive-over-ssm.md) |
-| python           | [`examples/aws-api/box.py`](examples/aws-api/box.py), boto3                               | [aws-api.md](docs/aws-api.md)          |
-| a coding agent   | the managed aws mcp server and its `aws___run_script` tool                                | [aws-mcp.md](docs/aws-mcp.md)          |
+## <img src="docs/assets/banner-automate.webp" height="56" alt="5. automate">
+
+| tool                     | purpose                                                                   | file                                                                             |
+| ------------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| aws cloudformation       | the instance: role, instance profile, launch template, instance, driver policy | [`infra/cloudformation/blender-ec2.yaml`](infra/cloudformation/blender-ec2.yaml) |
+| aws cdk (typescript)     | the same resources                                                        | [`infra/cdk/lib/blender-ec2-stack.ts`](infra/cdk/lib/blender-ec2-stack.ts)       |
+| aws sam                  | a lambda function on a 15-minute schedule that stops an idle instance     | [`infra/sam/template.yaml`](infra/sam/template.yaml)                             |
+| boto3                    | up, run, down from python                                                 | [`examples/aws-api/instance.py`](examples/aws-api/instance.py)                   |
+| aws mcp server           | the same calls from a coding agent through `aws___run_script`             | [docs/aws-mcp.md](docs/aws-mcp.md)                                               |
+
+`make iac` validates the three templates offline: cfn-lint, `sam validate --lint`, `sam build` with the function
+tests, `cdk synth`. deploy commands, delete commands: [docs/infrastructure-as-code.md](docs/infrastructure-as-code.md).
+api calls with the matching iam actions: [docs/aws-api.md](docs/aws-api.md).
 
 ```json
 {
@@ -166,116 +141,67 @@ the loop is five api calls: start, wait for ssm, send-command, get-command-invoc
 }
 ```
 
-```bash
-$ python3 examples/aws-api/box.py status
-state=running type=g5.2xlarge market=on-demand ssm=True
-$ python3 examples/aws-api/box.py run 'nvidia-smi -L'
-GPU 0: NVIDIA A10G (UUID: GPU-...)
-```
+attach only the driver policy to the role behind that profile. the agent can then start, render, stop. the agent
+cannot launch, resize or terminate an instance.
 
-point the profile at a role with only [`iam/driver-policy.json`](iam/driver-policy.json) and the agent can start,
-render and stop all day, but cannot launch, resize or terminate anything.
+## <img src="docs/assets/banner-architecture.webp" height="56" alt="architecture">
 
-## <img src="docs/assets/banner-onbox.webp" height="56" alt="blender on the box">
+<img src="docs/assets/architecture.svg" width="100%" alt="architecture: an operator session drives one ec2 gpu instance in a public subnet through aws systems manager with amazon s3, iam keeping the two roles apart">
 
-real screenshots of blender 5.2 lts running on the `g5.2xlarge`, which has no monitor. xvfb gives the interface a
-virtual screen, and [`examples/screenshots/blender_ui_shot.py`](examples/screenshots/blender_ui_shot.py) copies
-xvfb's framebuffer after each step. the render in the third shot ran on the a10g with cycles optix.
+one amazon ec2 instance sits in a public subnet with no inbound rules. aws systems manager carries the commands.
+amazon s3 carries the files. iam keeps the driver role apart from the instance role. the numbered arrows:
+[docs/architecture.md](docs/architecture.md). a private subnet needs vpc endpoints plus a pre-built image:
+[docs/scope.md](docs/scope.md#a-private-subnet).
 
-<table>
-  <tr>
-    <td width="33%"><a href="docs/assets/ui-viewport.webp"><img src="docs/assets/ui-viewport.webp" width="100%" alt="blender viewport on ec2 with the rain rig in pose mode"></a></td>
-    <td width="33%"><a href="docs/assets/ui-preferences.webp"><img src="docs/assets/ui-preferences.webp" width="100%" alt="blender preferences on ec2 listing the nvidia a10g as an optix device"></a></td>
-    <td width="33%"><a href="docs/assets/ui-render.webp"><img src="docs/assets/ui-render.webp" width="100%" alt="a cycles render of rain on the a10g, shown in blender's image editor"></a></td>
-  </tr>
-  <tr>
-    <td>the rain rig in pose mode, material preview</td>
-    <td>preferences, system: optix on the nvidia a10g</td>
-    <td>a cycles optix render in the image editor</td>
-  </tr>
-</table>
+## <img src="docs/assets/banner-examples.webp" height="56" alt="examples">
 
-```text
-$ bin/blender-box status
-READY blender=5.2.5 probe_seconds=9 gpu_peak_mib=1258
-NVIDIA A10G, 0 %, 0 MiB
-```
+| example                                                        | shows                                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`examples/pose-loop`](examples/pose-loop)                     | pose a production rig through the rig controls, loop the pose, ground the character in an hdri |
+| [`examples/sumerian-host`](examples/sumerian-host)             | play amazon sumerian host clips, gestures the way the hosts engine does  |
+| [`examples/asl-sign`](examples/asl-sign)                       | export an asl sign from [blender-asl-cheremes-public](https://github.com/BryanChasko/blender-asl-cheremes-public), play the sign on a host |
+| [`examples/open-blend`](examples/open-blend)                   | fetch a free character file, render the file                             |
+| [`examples/banners`](examples/banners)                         | the section banners on this page                                         |
+| [`examples/screenshots`](examples/screenshots)                 | capture the blender interface on an instance with no monitor             |
+| [`examples/aws-api`](examples/aws-api)                         | the boto3 driver                                                         |
 
-## <img src="docs/assets/banner-built.webp" height="56" alt="what was built">
-
-| project                                                                                                                | what ran on aws                                                                                                    |
-| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| [blender-asl-cheremes-public](https://github.com/BryanChasko/blender-asl-cheremes-public)                              | asl sign clips on amazon sumerian host rigs: glb export, bake checks, thumb rolls and comparison renders, 157 clips |
-| [pumpkin-carve](https://github.com/BryanChasko/pumpkin-carve)                                                          | a procedural jack-o-lantern built from annotated python. the headless scripts run as `run` jobs unchanged           |
-| [aws-user-group-cloud-del-norte-logo-in-3d](https://github.com/chasko-labs/aws-user-group-cloud-del-norte-logo-in-3d) | the cloud del norte star logo as a babylon.js web component, the same glb-to-browser path the sign clips take       |
-| this page                                                                                                              | the three loops, the eight section banners ([`render_banner.py`](examples/banners/render_banner.py)) and the screenshots |
-
-| path                         | holds                                                                             |
-| ---------------------------- | --------------------------------------------------------------------------------- |
-| `bin/blender-box`            | up, put, run, get, down, status for one box over ssm and s3                       |
-| `bin/pack-webp`              | png frames to one animated webp, run on the box                                   |
-| `provision/`                 | one-time spot or on-demand launch, and the first-boot user data                   |
-| `infra/`                     | the cloudformation, cdk and sam samples                                           |
-| `iam/`                       | the box role policy and the narrow driver policy                                  |
-| `examples/`                  | posed loops, sumerian host gestures, banners, screenshots, the boto3 driver, asl  |
-| `docs/` and `docs/guides/`   | the procedures and lessons, one topic per file, and one guide per asset           |
-| `tools/diagram/`             | the architecture diagram generator                                                |
-
-not covered yet: `g6` (nvidia l4) with vulkan, a timed sdxl render on ec2, a blender-pass-to-controlnet graph on
-ec2, and windows instances with the blender gui over a remote desktop.
+free assets with licenses: [docs/assets.md](docs/assets.md). comfyui on the same instance:
+[docs/comfyui-on-ec2.md](docs/comfyui-on-ec2.md). contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## <img src="docs/assets/banner-lessons.webp" height="56" alt="best practices">
 
-boxes and money:
+the instance:
 
-- **eevee needs the gpu backend asked for by name.** without `--gpu-backend vulkan`, or with xvfb, blender renders
-  on mesa's software path and never errors. probe every new box with `nvidia-smi` sampling during a render.
-- **size ram for render-time subdivision, not for the viewport.** a rig that opens fine can multiply its polygons at
-  render time (one surface-deform target on mayu went from 99,152 to 396,608 polygons). `--simplify 1` was not enough on 16 gb.
-- **spot instances cannot be resized.** a stopped spot box refused `--instance-type` with `UnsupportedOperation`.
-  pick 32 gb when unsure.
-- **spot capacity runs out.** `g5.2xlarge` spot returned `InsufficientInstanceCapacity` in us-west-2 on
-  2026-12-13. launch on-demand for the session and terminate it after; keep the stopped spot box for later.
-- **stopped persistent spot boxes hold spot quota.** a second launch failed with `MaxSpotInstanceCountExceeded`
-  until the first box's request was cancelled.
-- **cancel the spot request before you terminate.** a persistent request replaces a terminated instance.
-- **`TimedOut` in ssm does not mean the process stopped.** blender can still be thrashing on the box. check
-  `status` before the next job.
-- **one tarball each way.** get and put on one prefix is all either role needs, and the keys never collide.
+- probe the gpu on every new instance, every new image. a misconfigured render falls back to the cpu or to
+  software opengl with no error.
+- size ram for render-time subdivision, not for the viewport. mayu's surface-deform target grows from 99,152 to
+  396,608 polygons at render time. the file peaks at 21.9 gb.
+- `TimedOut` from ssm does not stop the process. check `status` before the next job.
+- keep caches under `/root/jobs`. a full root disk breaks ssm, even `echo`.
+- move one tarball each way on one prefix. get, put are the only s3 actions either role needs.
 
-posing and animation:
+posing:
 
-- **pose through the rig's controls, never the bind pose.** production rigs open in their rest pose (a t-pose or
-  an a-pose). switch the arms to fk on the rig's properties bone, then key the fk controls.
-- **probe the axes before you pose.** four stills with one bone turned 60 degrees on x, then z, show which way the
-  arm goes. left and right are often mirrored.
-- **play gestures the way their engine does.** sumerian host gestures are additive over the idle. played raw on
-  the bind pose, the thank-you sign looked like a hand at the throat.
-- **no turntables.** move the character, keep the camera still. a spinning loop is hard to watch.
-- **loop on a sine.** `sin(2 pi (cycles t / frames + phase))` ends where it starts, so the loop has no seam.
-- **sample stills at the quarter points.** a contact sheet at the zero crossings of a swing looks frozen.
-- **costume hides limbs.** mayu's poncho covers hanging arms. pick a pose that reads in the silhouette.
+- pose through the rig controls. production rigs open in the rest pose. switch the arms to fk on the rig's
+  properties bone, then key the fk bones.
+- find each bone's rotation axis with four test stills before posing. the left side often mirrors the right.
+- play gestures the way the source engine does. sumerian host gestures are additive over the idle.
+- keep the camera still. move the character instead.
+- loop on `sin(2 pi (cycles t / frames + phase))` for a seamless loop. check stills at the quarter points of a
+  cycle, not at the zero crossings.
+- check the silhouette. a costume can hide a limb: mayu's poncho covers hanging arms.
 
 images:
 
-- **webp first, then gif, then png, never jpg.** pack on the box. github plays animated webp inline.
-- **transparent film for characters.** a transparent webp sits on github's light and dark themes alike. add a
-  shadow catcher so the feet still touch something.
-- **ground the character in an hdri with a projection, not a backdrop.** project the hdri onto a floor disc at
-  the photo's capture height, render the plate once, render the character on transparent film, and composite on
-  the box. her feet land on the path.
-- **gif and webp loops stay small with few frames and a held frame rate.** 48 frames at 66 ms (15 fps) is a smooth
-  two to three second loop. drop to every third source frame before you drop resolution.
-- **crop to the content.** the banners take their width from the title and emblem, so nothing clips and no half
-  of the image is empty.
-- **headless interface screenshots need xvfb's framebuffer.** blender's own screenshot came back black under xvfb,
-  and amazon linux 2023 has no xwd or imagemagick. `Xvfb -fbdir` writes the screen to a file in xwd format;
-  [`xwd2png.py`](examples/screenshots/xwd2png.py) converts it with pillow.
+- webp first, then gif, then png, never jpg. pack frames on the instance.
+- render characters on a transparent film with a shadow catcher. a transparent loop sits on both github themes.
+- to stand a character in a photo, project the hdri onto a floor at the photo's capture height. render that plate
+  once. render the character on transparent film. composite on the instance.
+- 48 frames at 66 ms makes a smooth loop. drop to every third source frame before dropping resolution.
 
 assets:
 
-- **`--enable-autoexec` for production rigs.** their ui scripts build drivers at load.
-- **old rigs open with warnings.** picchu's 3.2-era rig logged 14 dependency cycles in 5.2 and rendered correctly.
-- **check how a repo stores binaries.** the sumerian hosts assets are plain git blobs: `media.githubusercontent.com`
-  returns 404 for them, `raw.githubusercontent.com` serves them.
-- **credit every asset the way its page says,** and keep non-commercial assets (cc-by-nc-4.0) out of paid work.
+- open production rigs with `--enable-autoexec`. the rig scripts build drivers at load.
+- fetch the sumerian hosts assets from `raw.githubusercontent.com`. the assets are plain git blobs.
+  `media.githubusercontent.com` returns 404 for them.
+- credit each asset the way the asset page asks. keep cc-by-nc-4.0 assets out of paid work.

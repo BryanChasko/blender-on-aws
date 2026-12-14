@@ -1,9 +1,9 @@
 #!/bin/bash
-# turn a folder of rendered png frames into one animated webp, on the box, before anything crosses the network.
+# turn a folder of rendered png frames into one animated webp, on the instance, before anything crosses the network.
 #   pack-webp <frames-dir> <out.webp> [frame-ms] [quality] [--keep]
 # defaults: 83 ms a frame (12 fps), quality 80, lossy, encoder effort 6. the png frames are deleted afterwards
 # unless --keep is given, so the job's out tarball carries the webp only.
-# format order for anything that leaves the box: webp (animated or still), then gif, then png. never jpg.
+# format order for anything that leaves the instance: webp (animated or still), then gif, then png. never jpg.
 # needs img2webp from libwebp-tools (installed by provision/user-data.sh).
 set -euo pipefail
 [ "$#" -ge 2 ] || { sed -n '2,7p' "$0"; exit 2; }

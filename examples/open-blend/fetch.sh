@@ -1,5 +1,5 @@
 #!/bin/bash
-# fetch a production .blend onto the box.
+# fetch a production .blend onto the instance.
 #   fetch.sh studio <character-page-url> <dest>       a free character from studio.blender.org/characters
 #   fetch.sh nimble <repo-subdir> <dest>              a folder of aws-samples/nimblestudio-demo-assets
 #   fetch.sh studio https://studio.blender.org/characters/rain/v4/ assets

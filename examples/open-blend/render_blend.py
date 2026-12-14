@@ -1,14 +1,13 @@
-"""open any .blend headless and render a turntable of what is visible in it.
+"""open any .blend headless. render a turntable of the visible meshes.
 
     $BLENDER --enable-autoexec <file.blend> -P render_blend.py -- --out out/turn [--frames 24] [--size 720x720]
         [--engine eevee|cycles] [--collection NAME] [--simplify LEVELS]
 
-made for production character files such as the blender studio character library (studio.blender.org/characters)
-and the fuzzypixel short-film rigs in aws-samples/nimblestudio-demo-assets. those files ship rigs, not shots: there
-is often no camera and no light, and rig ui scripts need --enable-autoexec to build their drivers.
+made for production character files such as the blender studio character library (studio.blender.org/characters), the fuzzypixel short-film rigs in aws-samples/nimblestudio-demo-assets. those files ship rigs, not shots: there
+is often no camera, no light. rig ui scripts need --enable-autoexec to build their drivers.
 
-the script frames the bounding box of every visible mesh, orbits a new camera around it once, and adds a three-point
-light rig only when the file has no lights of its own.
+the script frames the bounding box of every visible mesh, orbits a new camera around that bounding box once, adds a three-point
+light rig only when the file has no lights.
 """
 
 import argparse
@@ -61,7 +60,7 @@ def main():
     a = args()
     scene = bpy.context.scene
     if a.simplify >= 0:
-        # production rigs subdivide at render time; on a 16 gb box that alone can exhaust memory.
+        # production rigs subdivide at render time; on a 16 gb instance that alone can exhaust memory.
         scene.render.use_simplify = True
         scene.render.simplify_subdivision_render = a.simplify
         scene.render.simplify_subdivision = min(scene.render.simplify_subdivision, a.simplify)
@@ -111,7 +110,7 @@ def main():
         optix = [d for d in prefs.devices if d.type == "OPTIX"]
         for d in prefs.devices:
             d.use = d in optix
-        # a cpu box has no optix device: render on the cpu instead of failing.
+        # a cpu instance has no optix device: render on the cpu instead of failing.
         scene.cycles.device = "GPU" if optix else "CPU"
         scene.cycles.samples = 64
     else:

@@ -1,4 +1,4 @@
-"""play an amazon sumerian host gesture the way the hosts engine does, and render it on a transparent background.
+"""play an amazon sumerian host gesture the way the hosts engine does. render the result on a transparent background.
 
     $BLENDER -P render_gesture.py -- --rig fiona/fiona.gltf --idle stand_idle.glb --gestures gesture.glb \
         --gesture wave --out out/frames [--size 640x800] [--step 2] [--samples 64]
@@ -6,7 +6,7 @@
 the hosts engine plays gestures on an additive layer over the idle: each gesture frame is applied as the change
 from the gesture's own first frame. playing a gesture clip raw on the bind pose leaves every bone the clip does not
 move in the rig's rest pose, which looks broken. this script bakes idle + (gesture - gesture[0]) into one action,
-then renders with cycles on the gpu, a shadow catcher and a transparent film.
+then renders with cycles on the gpu, a shadow catcher, a transparent film.
 """
 
 import argparse
@@ -38,7 +38,7 @@ def import_gltf(path):
 
 
 def fcurves(action):
-    """flat fcurve list for both legacy and slotted (layered) actions."""
+    """flat fcurve list for legacy actions, slotted (layered) actions."""
     if getattr(action, "layers", None):
         out = []
         for layer in action.layers:

@@ -1,10 +1,10 @@
 """render a readme section banner in blender: extruded lowercase title plus a small procedural emblem, on a
-transparent film, with the emblem easing back and forth in a seamless loop.
+transparent film, with the emblem oscillating in a seamless loop.
 
     $BLENDER -P render_banner.py -- --title "the opinion" --emblem gpu --out out/opinion [--frames 24] [--size 1200x200]
 
-emblems: gpu, cloud, monitor, braces, stack, suzanne, bulb, key. colors read on github light and dark themes:
-aws orange text with a charcoal bevel, and mid-grey emblem metal.
+emblems: gpu, cloud, monitor, braces, stack, suzanne, bulb, key. colors read on github light, dark themes:
+aws orange text, charcoal bevel, mid-grey emblem metal.
 """
 
 import argparse
@@ -32,7 +32,7 @@ def args():
 
 
 def bounds(scene, frames):
-    """world-space box around every visible mesh and text, over four points of the loop."""
+    """world-space bounding box around every visible mesh, text, over four points of the loop."""
     lo, hi = Vector((1e9, 1e9, 1e9)), Vector((-1e9, -1e9, -1e9))
     for f in (1, 1 + frames // 4, 1 + frames // 2, 1 + 3 * frames // 4):
         scene.frame_set(f)
@@ -162,7 +162,7 @@ def main():
         root.keyframe_insert("location", frame=f)
 
     # frame what was built: the emblem's full swing plus the title, with a margin. the image keeps the height from
-    # --size and takes its width from the content, so nothing clips and no half of the banner sits empty.
+    # --size. the width comes from the content, so nothing clips. no half of the banner sits empty.
     lo, hi = bounds(scene, frames)
     w_px, h_px = (int(x) for x in a.size.split("x"))
     span_x, span_z = (hi.x - lo.x) * 1.08, (hi.z - lo.z) * 1.35

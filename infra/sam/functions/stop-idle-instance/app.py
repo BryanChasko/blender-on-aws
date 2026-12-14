@@ -1,8 +1,8 @@
-"""stop an idle blender gpu box.
+"""stop an idle blender gpu instance.
 
-one scheduled run: if the box is running, send one shell command over ssm that reports whether a blender
-process runs and the gpu utilization. stop the box only when no blender process runs and the gpu is at 0 percent.
-any other answer (a failed command, no nvidia-smi on a cpu box, a missing field) keeps the box running.
+one scheduled run: if the instance is running, send one shell command over ssm that reports whether a blender
+process runs, plus the gpu utilization. stop the instance only when no blender process runs with the gpu at 0 percent.
+any other answer (a failed command, no nvidia-smi on a cpu instance, a missing field) keeps the instance running.
 """
 import os
 import time
@@ -13,8 +13,8 @@ ssm = boto3.client("ssm")
 ec2 = boto3.client("ec2")
 
 # "[b]lender -b" matches a blender process but not this command line, because the shell that runs this text
-# carries the literal "[b]lender -b" and the regex needs "blender -b". a plain "blender -b" pattern would match
-# the ssm shell itself and the box would never go idle.
+# carries the literal "[b]lender -b", while the regex needs "blender -b". a plain "blender -b" pattern would match
+# the ssm shell itself, so the instance would never go idle.
 SHELL_COMMAND = (
     'if pgrep -f "[b]lender -b" >/dev/null; then echo blender=running; else echo blender=idle; fi; '
     "echo gpu=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -n 1)"
@@ -39,7 +39,7 @@ def decide(status, stdout):
         return False, "blender state missing from output, keep running"
     if fields.get("gpu") != "0":
         return False, f"gpu utilization is {fields.get('gpu', '')!r}, keep running"
-    return True, "no blender process and gpu at 0 percent"
+    return True, "no blender process, gpu at 0 percent"
 
 
 def wait_for_invocation(command_id, instance_id, sleep=time.sleep):
@@ -68,7 +68,7 @@ def handler(event, context):
         DocumentName="AWS-RunShellScript",
         Parameters={"commands": [SHELL_COMMAND]},
         TimeoutSeconds=60,
-        Comment="stop-idle-box idle check",
+        Comment="stop-idle-instance idle check",
     )
     invocation = wait_for_invocation(sent["Command"]["CommandId"], instance_id)
     stop, reason = decide(invocation["Status"], invocation.get("StandardOutputContent", ""))

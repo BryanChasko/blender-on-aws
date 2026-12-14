@@ -1,21 +1,21 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  stop-idle-box: stops one existing blender gpu box when no blender process runs and the gpu is idle.
-  checks every 15 minutes over ssm send-command. the box must already exist (see infra/cloudformation or infra/cdk).
+  stop-idle-instance: stops one existing blender gpu instance when no blender process runs with the gpu idle.
+  checks every 15 minutes over ssm send-command. the instance must already exist (see infra/cloudformation or infra/cdk).
 
 Parameters:
   InstanceId:
     Type: String
     AllowedPattern: "^i-[0-9a-f]{8,17}$"
     ConstraintDescription: must be an ec2 instance id, for example i-00000000.
-    Description: the blender box to check and stop.
+    Description: the blender instance to check, then stop when idle.
 
 Resources:
-  StopIdleBoxFunction:
+  StopIdleInstanceFunction:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: functions/stop-idle-box/
+      CodeUri: functions/stop-idle-instance/
       Handler: app.handler
       Runtime: python3.12
       Architectures:
@@ -52,10 +52,10 @@ Resources:
           Type: Schedule
           Properties:
             Schedule: rate(15 minutes)
-            Description: check the blender box for idle and stop it when idle.
+            Description: check the blender instance for idle, stop the instance when idle.
             State: ENABLED
 
 Outputs:
-  StopIdleBoxFunctionName:
-    Description: name of the idle check function. invoke it by hand with the aws lambda invoke command in docs/infrastructure-as-code.md.
-    Value: !Ref StopIdleBoxFunction
+  StopIdleInstanceFunctionName:
+    Description: name of the idle check function. invoke the function by hand with the aws lambda invoke command in docs/infrastructure-as-code.md.
+    Value: !Ref StopIdleInstanceFunction

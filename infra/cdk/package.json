@@ -1,8 +1,8 @@
 {
-  "name": "blender-box-cdk",
+  "name": "blender-ec2-cdk",
   "version": "0.1.0",
   "private": true,
-  "description": "cdk sample for one blender gpu box. see docs/infrastructure-as-code.md",
+  "description": "cdk sample for one blender gpu instance. see docs/infrastructure-as-code.md",
   "license": "MIT",
   "scripts": {
     "synth": "cdk synth --quiet",

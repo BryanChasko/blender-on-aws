@@ -6,43 +6,41 @@
 | --------- | ------------------------------------------------------------------------------------------------------ |
 | character | rain, [studio.blender.org/characters/rain](https://studio.blender.org/characters/rain/v4/), marked free |
 | credit    | rain rig (cc) blender foundation \| studio.blender.org                                                 |
-| rig       | cloudrig, made for blender 5.2 lts. ships ik and fk arms and a properties bone with the ik/fk switches |
+| rig       | cloudrig, made for blender 5.2 lts. ships ik arms, fk arms, a properties bone holding the ik/fk switches |
 | script    | [`examples/pose-loop/pose_loop.py`](../../examples/pose-loop/pose_loop.py)                             |
 | spec      | [`examples/pose-loop/specs/rain-wave.json`](../../examples/pose-loop/specs/rain-wave.json)             |
 | render    | cycles on the a10g, 64 samples, 480x600, transparent film, shadow catcher, three area lights, 48 frames |
 | time      | 259 s on `g5.2xlarge`, fetch excluded                                                                  |
 
-## why it looks right now
+## how the loop works
 
-the first version was a turntable of the file as it opens: the rig in its rest pose, arms straight out, the camera
-circling. two fixes:
+the file opens with the rig in the rest pose, arms straight out. two steps turn that into a pose:
 
 - **pose through the rig's own controls.** cloudrig arms start in ik, so rotating the fk bones does nothing until
-  the switch moves. the spec sets `Properties_IKFK` `ik_arm_left` and `ik_arm_right` to 0, then keys
-  `FK-Upperarm`, `FK-Forearm` and `FK-Hand`. cloudrig is built to be animated through those controls, never the deform
+  the switch moves. the spec sets `Properties_IKFK` `ik_arm_left`, `ik_arm_right` to 0, then keys
+  `FK-Upperarm`, `FK-Forearm`, `FK-Hand`. cloudrig is built to be animated through those controls. do not key the deform
   bones.
-- **move the character, not the camera.** the camera is fixed. the forearm and hand swing on a sine that ends where
-  it starts (`sin(2 pi (cycles t / frames + phase))`), so the loop has no seam, and the head and chest sway a few
-  degrees so she does not look frozen.
+- **move the character, not the camera.** the camera is fixed. the forearm swings with the hand on a sine that ends where
+  the swing starts (`sin(2 pi (cycles t / frames + phase))`). the loop has no seam. the head, chest sway a few
+  degrees, so rain does not look frozen.
 
-## recreate it
+## recreate the loop
 
 ```bash
 mkdir -p job && cp examples/open-blend/fetch.sh examples/pose-loop/pose_loop.py examples/pose-loop/specs/rain-wave.json bin/pack-webp job/
-bin/blender-box put rain job
-bin/blender-box run rain '
+bin/blender-ec2 put rain job
+bin/blender-ec2 run rain '
   bash in/fetch.sh studio https://studio.blender.org/characters/rain/v4/ a &&
   $BLENDER --enable-autoexec a/character.blend -P in/pose_loop.py -- --spec in/rain-wave.json \
     --out out/rain --frames 48 --size 480x600 --samples 64 &&
   bash in/pack-webp out/rain out/rain-wave.webp 66 80'
-bin/blender-box get rain ./out
+bin/blender-ec2 get rain ./out
 ```
 
-## change it
+## change the loop
 
-- find the axis first. render four stills with one bone turned 60 degrees on x, then z, and compare them
-  (`--still 1`). rain's arms raise on z. each rig is different, and left and right are often mirrored.
-- check the phases you sample. a two-cycle swing sampled at frames 1, 13, 25 and 37 of 48 lands on zero every
-  time and looks frozen in a contact sheet. sample at the quarter points of one cycle.
-- other free characters on the same page (snow, ellie, einar, the sprite fright cast) use cloudrig too, so the
-  same property names and the same spec shape apply.
+- find the axis first. render four stills with one bone turned 60 degrees on x, then on z. compare them
+  (`--still 1`). rain's arms raise on z. each rig is different. left/right sides are often mirrored.
+- check the sampled phases. a two-cycle swing sampled at frames 1, 13, 25, 37 of 48 lands on zero every
+  time. that sampling looks frozen in a contact sheet. sample at the quarter points of one cycle.
+- other free characters on the same page (snow, ellie, einar, the sprite fright cast) use cloudrig too. property names, spec shape: both stay the same.
