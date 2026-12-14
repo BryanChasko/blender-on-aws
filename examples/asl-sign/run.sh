@@ -1,12 +1,11 @@
 #!/bin/bash
 # end to end on the gpu instance: sumerian host rig -> asl sign clip -> rendered frames.
 #   run.sh <sign> <host>          run.sh thank-you fiona
-# 1. fetch the host rig from aws-samples/amazon-sumerian-hosts and convert the host .gltf to the .glb the asl scripts read
-# 2. clone BryanChasko/blender-asl-cheremes-public and export the sign as a 72-frame glb clip
-# 3. play that clip on the same host and render the clip with ../sumerian-host/render_host.py
-# 4. pack the frames into one animated webp on the instance (bin/pack-webp), so only the webp and the clip travel
-# expects $BLENDER from bin/blender-ec2 and the job's in/ folder holding this file, the sumerian-host files
-# and bin/pack-webp.
+# 1. fetch the host rig from aws-samples/amazon-sumerian-hosts. convert the host .gltf to the .glb the asl scripts read
+# 2. clone BryanChasko/blender-asl-cheremes-public. export the sign as a 72-frame glb clip
+# 3. play that clip on the same host. render the clip with ../sumerian-host/render_host.py
+# 4. pack the frames into one animated webp on the instance (bin/pack-webp). only the webp, plus the clip, travels
+# expects $BLENDER from bin/blender-ec2. the job's in/ folder holds this file, the sumerian-host files, bin/pack-webp.
 set -euo pipefail
 [ "$#" -eq 2 ] || { sed -n '2,7p' "$0"; exit 2; }
 SIGN="$1" HOST="$2"

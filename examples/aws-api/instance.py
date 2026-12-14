@@ -2,11 +2,11 @@
 """drive the blender ec2 instance with boto3 instead of the bash wrapper. same config as bin/blender-ec2.
 
     BLENDER_EC2_INSTANCE_ID=... BLENDER_EC2_PROFILE=... BLENDER_EC2_REGION=us-west-2 python3 instance.py status
-    python3 instance.py up                       start the instance, wait for running and for the ssm agent
+    python3 instance.py up                       start the instance, wait for running, then wait for the ssm agent
     python3 instance.py run 'nvidia-smi -L'      run one shell command on the instance, print the output
     python3 instance.py down                     stop the instance. the disk stays
 
-the calls are the same ones aws___run_script makes in docs/aws-mcp.md: ec2 describe, start and stop, and ssm
+the calls are the same ones aws___run_script makes in docs/aws-mcp.md: ec2 describe, start, stop, ssm
 send-command plus get-command-invocation. needs no s3 access unless the command itself moves files.
 """
 

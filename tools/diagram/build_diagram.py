@@ -4,9 +4,9 @@
 usage: python3 tools/diagram/build_diagram.py [--icons DIR] [--out FILE]
 
 stdlib only. each icon svg is inlined unmodified as a nested <svg> at the native 48 or 32 px size. only the
-element ids and the references to them are prefixed, so ids stay unique across icons. the output has no
-external references and no animation. the card is opaque white, so the text colors read the same in
-github light and dark mode.
+element ids, with their references, are prefixed, so ids stay unique across icons. the output has no
+external references, no animation. the card is opaque white, so the text colors read the same in
+github light, dark mode.
 """
 
 import argparse
@@ -32,7 +32,7 @@ GRP = "Architecture-Group-Icons_07312026"
 
 
 class Icons:
-    """loads icon files and returns them as nested svg elements with unique ids."""
+    """loads icon files, returns them as nested svg elements with unique ids."""
 
     def __init__(self, base):
         self.base = Path(base)
@@ -126,7 +126,7 @@ def build(icons):
     ic = icons
     parts = []
 
-    # card and title
+    # card, title
     parts.append(
         f'<rect x="8" y="8" width="{W - 16}" height="{H - 16}" rx="16" fill="#ffffff" stroke="{RULE}" stroke-width="1"/>'
     )
@@ -179,7 +179,7 @@ def build(icons):
         )
     )
 
-    # aws cloud and region groups
+    # aws cloud, region groups
     parts.append(instance(340, 80, 1020, 632, rx=12, stroke=INK, sw=1.2))
     parts.append(place(ic.group("AWS-Cloud_32"), 352, 88))
     parts.append(text(398, 110, "AWS cloud", size=13, weight="700"))
@@ -187,7 +187,7 @@ def build(icons):
     parts.append(place(ic.group("Region_32"), 378, 146))
     parts.append(text(418, 166, "region us-west-2", size=13, weight="700"))
 
-    # default vpc and public subnet
+    # default vpc, public subnet
     parts.append(instance(470, 320, 550, 250, rx=8, stroke="#248814", sw=1.2))
     parts.append(place(ic.group("Virtual-private-cloud-VPC_32"), 478, 326))
     parts.append(text(516, 347, "default vpc", size=12, weight="700"))
@@ -228,7 +228,7 @@ def build(icons):
         )
     )
 
-    # amazon s3 bucket, both roles read and write the prefix
+    # amazon s3 bucket. both roles read, write the prefix
     parts.append(
         place(ic.service("Storage", "Amazon-Simple-Storage-Service"), 1080, 176)
     )
@@ -322,7 +322,7 @@ def build(icons):
         )
     )
 
-    # numbered arrows, session to targets and back
+    # numbered arrows, session to targets, then back
     parts.append(arrow("M280 196 H1080"))  # 2 put in.tar.gz, session to s3
     parts.append(arrow("M1080 214 H280"))  # 4 get out.tar.gz, s3 to session
     parts.append(arrow("M280 300 H400"))  # 3 ssm send-command

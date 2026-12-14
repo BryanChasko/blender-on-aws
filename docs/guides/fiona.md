@@ -6,7 +6,7 @@
 | --------- | ------------------------------------------------------------------------------------------------------- |
 | character | fiona, `adult_female` bucket of [amazon sumerian hosts](https://github.com/aws-samples/amazon-sumerian-hosts) (branch `mainline2.0`) |
 | license   | assets cc-by-4.0, code mit-0                                                                            |
-| clips     | `stand_idle.glb` and the `wave` action inside `gesture.glb`                                             |
+| clips     | `stand_idle.glb`, the `wave` action inside `gesture.glb`                                             |
 | script    | [`examples/sumerian-host/render_gesture.py`](../../examples/sumerian-host/render_gesture.py)            |
 | render    | cycles on the a10g, 64 samples, 400x500, transparent film, shadow catcher, 51 frames at step 3 (100 ms each)|
 | time      | 144 s on `g5.2xlarge`, fetch included                                                                   |
@@ -14,15 +14,15 @@
 ## how the loop works
 
 a gesture clip played raw on the bind pose leaves every bone the clip does not key in the rest pose: the off arm
-hangs stiff and a signing hand can read as a grab at the throat. the hosts engine puts gestures on an additive
+hangs stiff. a signing hand can read as a grab at the throat. the hosts engine puts gestures on an additive
 layer over the idle instead. `render_gesture.py` bakes the
-same thing into one action, per bone and per frame:
+same thing into one action, per bone, per frame:
 
 ```
 rotation = idle(frame) @ (gesture(first frame)^-1 @ gesture(frame))
 ```
 
-so the body keeps breathing and shifting weight from `stand_idle`, and only the waving arm moves on top of the idle.
+so the body keeps breathing, shifting weight from `stand_idle`. only the waving arm moves on top of the idle.
 
 ## recreate the loop
 
@@ -41,7 +41,7 @@ bin/blender-ec2 get fiona ./out
 ## change the loop
 
 - other gestures in the same file: `--gesture` takes any action name in `gesture.glb`. print them with
-  `$BLENDER -P` and `[a.name for a in bpy.data.actions]` after importing the file.
+  `$BLENDER -P`, using `[a.name for a in bpy.data.actions]` after importing the file.
 - other hosts: every host in `adult_female` (cristine, fiona, grace, maya) shares the skeleton, so the same clips
   play on all of them. swap the second argument of `fetch.sh`.
 - check stills before a full loop: `--still 1,15,30,45` renders four frames only.

@@ -5,13 +5,13 @@
         -P blender_ui_shot.py -- --out out/ui [--rig RIG-rain] [--spec rain-wave.json]
     for f in out/ui/*.xwd; do python3 xwd2png.py "$f" "${f%.xwd}.webp" && rm "$f"; done
 
-the instance has no display, so xvfb provides a virtual one and the interface draws with mesa's software opengl.
+the instance has no display, so xvfb provides a virtual one. the interface draws with mesa's software opengl.
 __GLX_VENDOR_LIBRARY_NAME=mesa keeps the nvidia driver's glx library from claiming a display the nvidia driver cannot drive. that
 is fine for a screenshot: the render step still goes through the a10g with cycles optix.
 
 writes three xwd captures once the interface has drawn:
   viewport      the 3d viewport in material preview, the rig in pose mode, the sidebar open
-  preferences   preferences > system: the cycles render devices blender found (optix and the a10g)
+  preferences   preferences > system: the cycles render devices blender found (optix, the a10g)
   render        a cycles render of the open file on the gpu, shown in the image editor
 """
 
@@ -47,7 +47,7 @@ def biggest_area(kind=None):
 
 def shot(name):
     """copy the x screen as xvfb last drew the screen. blender's own screen.screenshot read back an all-black buffer under
-    xvfb, and amazon linux 2023 packages neither xwd nor imagemagick, so xvfb is started with -fbdir and keeps the
+    xvfb. amazon linux 2023 packages neither xwd nor imagemagick, so xvfb is started with -fbdir, which keeps the
     framebuffer in a file (Xvfb_screen0, xwd format). xwd2png.py turns the copies into images afterwards."""
     os.makedirs(A.out, exist_ok=True)
     win = bpy.context.window

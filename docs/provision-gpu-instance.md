@@ -1,17 +1,17 @@
 # provision the gpu instance
 
-one time, with an admin role. after this, the instance is started, used and stopped with three narrow permissions.
+one time, with an admin role. after that, the instance is started, used, stopped with three narrow permissions.
 
 ## prerequisites
 
 | item               | value                                                                                                                                  |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| spot vcpu quota    | "all g and vt spot instance requests" at least 8 (one `g5.2xlarge`), or 4 for a `g5.xlarge`. check: `aws service-quotas get-service-quota --service-code ec2 --quota-code L-3819A6DF` |
-| subnet             | one with a route out. a default subnet with public ips works. first boot downloads blender (about 400 mb) and the dnf packages        |
-| instance profile   | a role with `AmazonSSMManagedInstanceCore` plus get and put on one s3 prefix. see [../iam/instance-role.json](../iam/instance-role.json)         |
-| bucket             | any bucket both the instance role and the driver role can read and write under one prefix                                                  |
+| spot vcpu quota    | `all g and vt spot instance requests` at least 8 (one `g5.2xlarge`), or 4 for a `g5.xlarge`. check: `aws service-quotas get-service-quota --service-code ec2 --quota-code L-3819A6DF` |
+| subnet             | one with a route out. a default subnet with public ips works. first boot downloads blender (about 400 mb) plus the dnf packages        |
+| instance profile   | a role with `AmazonSSMManagedInstanceCore`, plus get, put permissions on one s3 prefix. see [../iam/instance-role.json](../iam/instance-role.json)         |
+| bucket             | any bucket where the instance role, plus the driver role, has read, write access under one prefix                                      |
 
-no key pair, no security group ingress rule. the default security group is fine, because ssm and s3 traffic is
+no key pair. no security group ingress rule. the default security group is fine, because ssm, s3 traffic is
 outbound only.
 
 ## pick the size
@@ -22,9 +22,9 @@ outbound only.
 | `g5.2xlarge`  | 32 gb | a10g, 24 gb    | production character files, anything with render-time subdivision, comfyui with sdxl. 8 vcpu         |
 
 pick `g5.2xlarge` when in doubt. the picchu `mayu_rig_render.blend` from the nimble studio demo assets peaks at
-21.9 gb of system ram during an eevee render. on a `g5.xlarge` the kernel kills blender (exit 137), and with
-subdivision capped at 1 the render thrashes until ssm times out. a spot instance cannot change
-type, not even when stopped (`UnsupportedOperation`), so the wrong size means a new instance.
+21.9 gb of system ram during an eevee render. on a `g5.xlarge`, the kernel kills blender (exit 137). with subdivision
+capped at 1, the render thrashes until ssm times out. a spot instance cannot change type, not even when stopped
+(`UnsupportedOperation`), so the wrong size means a new instance.
 
 ## launch
 
@@ -39,11 +39,11 @@ the script:
   parameter `/aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-amazon-linux-2023/latest/ami-id`.
   the nvidia driver is already installed, so there is no driver step.
 - requests a persistent spot instance that stops on interruption, so the disk survives.
-- sets a 100 gb gp3 root and imdsv2 only.
-- passes [`provision/user-data.sh`](../provision/user-data.sh), which installs blender 5.2 lts, the x11 and gl
-  libraries blender links against, and the vulkan loader, then renders one probe frame on the gpu.
-- tags the instance `Project=blender-on-aws` and `gpu-pool=true`. the second tag is what a restricted driver
-  role is allowed to start, stop and send commands to.
+- sets a 100 gb gp3 root, with imdsv2 only.
+- passes [`provision/user-data.sh`](../provision/user-data.sh). that script installs blender 5.2 lts, the x11 plus gl
+  libraries blender links against, the vulkan loader. that script then renders one probe frame on the gpu.
+- tags the instance with `Project=blender-on-aws`, plus `gpu-pool=true`. the second tag is what a restricted driver
+  role is allowed to start, stop, send commands to.
 
 ## check the instance
 
@@ -61,7 +61,7 @@ READY blender=5.2.5 probe_seconds=9 gpu_peak_mib=1258
 NVIDIA A10G, 0 %, 0 MiB
 ```
 
-first boot to `READY` takes about 2.5 minutes. `PROBE_FAILED` means blender rendered without touching the gpu: read
+first boot to `READY` takes about 2.5 minutes. `PROBE_FAILED` means blender rendered without touching the gpu. read
 [gpu-rendering.md](gpu-rendering.md).
 
 ## cost while idle

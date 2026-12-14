@@ -1,4 +1,4 @@
-"""animate a production rig through the rig fk controls and render a seamless loop, headless.
+"""animate a production rig through the rig fk controls. render a seamless loop, headless.
 
     $BLENDER --enable-autoexec <file.blend> -P pose_loop.py -- --spec spec.json --out out/frames
         [--frames 48] [--still 1,13,25] [--size 640x800] [--samples 64] [--engine cycles|eevee]
@@ -17,7 +17,7 @@ spec.json:
     }
 
 "rot" is the base local euler rotation in degrees. every "osc" entry is [axis, amplitude_deg, phase_turns]:
-the bone swings sin(2*pi*(t/frames + phase)) on that axis, so frame 1 and frame frames+1 match and the loop
+the bone swings sin(2*pi*(t/frames + phase)) on that axis. frame 1 matches frame frames+1, so the loop
 has no seam. two cycles per loop: give a phase entry with a fourth value, [axis, amp, phase, cycles].
 """
 
