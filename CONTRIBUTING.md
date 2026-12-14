@@ -55,6 +55,7 @@ then push. the next person or agent starts from that report
 ## commands for this repo
 
 - `make check` runs every check: `bash -n`, `shellcheck` on every script, `python3 -m json.tool` on every policy, an ascii scan on every markdown file, `bin/check-words` on all prose. the pre-push hook runs `make check`
+- `make state` prints the live instances, the open spot requests in both accounts, both regions. read only: describe calls only
 - enable the hook once per clone: `git config core.hooksPath .githooks`
 - no account ids, instance ids, bucket names or ip addresses in committed files. use the `<placeholders>` the docs already use
 - where this repo's README, AGENTS.md or other docs set a stricter rule (a human approval before merge, a release step, a protected file), that rule wins over this file

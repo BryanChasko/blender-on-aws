@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# state: print live instances, open spot requests in both accounts, both regions. read only: describe calls only.
+# usage: bin/state
+set -uo pipefail
+status=0
+for profile in jitsi-video-hosting aerospaceug-admin; do
+	for region in us-west-2 us-east-1; do
+		echo "== $profile $region"
+		aws ec2 describe-instances --profile "$profile" --region "$region" \
+			--filters "Name=instance-state-name,Values=pending,running,stopping,stopped,shutting-down" \
+			--query 'Reservations[].Instances[].[InstanceId,InstanceType,State.Name,InstanceLifecycle||`on-demand`,SpotInstanceRequestId||`-`,Tags[?Key==`Name`]|[0].Value||`-`]' \
+			--output text || status=1
+		aws ec2 describe-spot-instance-requests --profile "$profile" --region "$region" \
+			--query 'SpotInstanceRequests[?State!=`closed` && State!=`cancelled` && State!=`failed`].[SpotInstanceRequestId,State,Status.Code,InstanceId||`-`]' \
+			--output text || status=1
+	done
+done
+exit "$status"
