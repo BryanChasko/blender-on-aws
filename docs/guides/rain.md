@@ -9,8 +9,9 @@
 | rig       | cloudrig, made for blender 5.2 lts. ships ik arms, fk arms, a properties bone holding the ik/fk switches |
 | script    | [`examples/pose-loop/pose_loop.py`](../../examples/pose-loop/pose_loop.py)                             |
 | spec      | [`examples/pose-loop/specs/rain-wave.json`](../../examples/pose-loop/specs/rain-wave.json)             |
-| render    | cycles on the a10g, 64 samples, 480x600, transparent film, shadow catcher, three area lights, 48 frames |
-| time      | 259 s on `g5.2xlarge`, fetch excluded                                                                  |
+| render    | cycles on the a10g, 64 samples, 480x600, transparent film, shadow catcher, three area lights, 24 frames, 3.2 s loop |
+| time      | 259 s on `g5.2xlarge` for 48 frames, fetch excluded. the 24 frame render is untested                  |
+| file      | 256 kb, lossy quality 80, alpha quality 60                                                             |
 
 ## how the loop works
 
@@ -32,10 +33,20 @@ bin/blender-ec2 put rain job
 bin/blender-ec2 run rain '
   bash in/fetch.sh studio https://studio.blender.org/characters/rain/v4/ a &&
   $BLENDER --enable-autoexec a/character.blend -P in/pose_loop.py -- --spec in/rain-wave.json \
-    --out out/rain --frames 48 --size 480x600 --samples 64 &&
-  bash in/pack-webp out/rain out/rain-wave.webp 66 80'
+    --out out/rain --frames 24 --size 480x600 --samples 64 &&
+  bash in/pack-webp out/rain out/rain-wave.webp 133 80'
 bin/blender-ec2 get rain ./out
 ```
+
+the published file comes from the 48 frame render of the earlier version. `bin/shrink-webp` keeps every second frame, holds the loop at 3.2 s, lowers the alpha quality (`img2webp` has no alpha quality option):
+
+```bash
+bin/shrink-webp docs/assets/rain-wave.webp docs/assets/rain-wave.webp 2 3200 80 60
+```
+
+verified 2026-12-14 by `bin/shrink-webp` (24 frames, 3200 ms, 256020 bytes, exit 0). the ec2 recreate steps with 24 frames are untested.
+
+alpha quality 30 shows blocky edges on the shadow catcher. 60 looks like the original.
 
 ## change the loop
 
