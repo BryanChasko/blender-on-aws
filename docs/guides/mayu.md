@@ -8,21 +8,21 @@
 | source    | [aws-samples/nimblestudio-demo-assets](https://github.com/aws-samples/nimblestudio-demo-assets), `picchu/assets/char/mayu` |
 | license   | cc-by-nc-4.0: non-commercial use, with credit                                                            |
 | hdri      | `textures/render/ninomaru_teien_4k.exr` from the same folder                                             |
-| scripts   | [`pose_loop.py`](../../examples/pose-loop/pose_loop.py) and [`composite.py`](../../examples/pose-loop/composite.py) |
+| scripts   | [`pose_loop.py`](../../examples/pose-loop/pose_loop.py), [`composite.py`](../../examples/pose-loop/composite.py) |
 | specs     | [`mayu-plate.json`](../../examples/pose-loop/specs/mayu-plate.json), [`mayu-wave.json`](../../examples/pose-loop/specs/mayu-wave.json) |
 | render    | cycles on the a10g: one background plate at 128 samples, then 48 foreground frames at 64 samples, 480x600 |
-| time      | 661 s for the 48 foreground frames and the composite on `g5.2xlarge`. peak ram 11 gb for the whole job         |
+| time      | 661 s for the 48 foreground frames, plus the composite, on `g5.2xlarge`. peak ram 11 gb for the whole job         |
 
 ## how the loop works
 
-- **her feet are on the path.** the file's world lights the scene but shows black to the camera, and an hdri
+- **mayu's feet are on the path.** the file's world lights the scene but shows black to the camera. an hdri
   shown as a plain background floats the character in front of a photo. the plate pass projects the hdri onto a
-  floor disc (`capture_height` 1.4 m, the photo's capture height, and `rotation_deg` -60 to face the
-  path), so the ground in the image is geometry she stands on. the foreground pass renders her on a transparent
-  film with a shadow catcher, and `composite.py` lays each frame over the plate on the instance.
-- **her arms show.** her poncho covers both arms when they hang at her sides, so a lowered-arms pose reads as no
-  arms at all. the right arm raises (`FK-UpperArm.R` z 75, `FK-Forearm.R` z 58) and waves on the forearm and wrist.
-- **fk, not ik.** the rig's `Properties` bone holds `ik_left_upperarm` and `ik_right_upperarm`. both go to 0 before
+  floor disc. set `capture_height` to 1.4 m, the photo's capture height. set `rotation_deg` to -60 to face the
+  path, so the ground in the image is geometry mayu stands on. the foreground pass renders mayu on a transparent
+  film with a shadow catcher. `composite.py` lays each frame over the plate on the instance.
+- **mayu's arms show.** the poncho covers both arms when they hang at the sides, so a lowered-arms pose reads as no
+  arms at all. the right arm raises (`FK-UpperArm.R` z 75, `FK-Forearm.R` z 58) then waves from the forearm to the wrist.
+- **fk, not ik.** the rig's `Properties` bone holds `ik_left_upperarm`, `ik_right_upperarm`. both go to 0 before
   the fk bones are keyed.
 
 ## recreate the loop
@@ -44,6 +44,6 @@ bin/blender-ec2 get mayu ./out
 
 ## change the loop
 
-- use a `g5.2xlarge`. at full resolution the render rig peaks at 21.9 gb, and a 16 gb `g5.xlarge` kills the render.
+- use a `g5.2xlarge`. at full resolution the render rig peaks at 21.9 gb. a 16 gb `g5.xlarge` kills the render.
 - the plate renders once. any number of foreground loops can reuse the plate while the camera stays put.
 - the composite is flat rgb: no transparency in this one, because the garden is the point.

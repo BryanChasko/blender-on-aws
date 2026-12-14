@@ -6,7 +6,7 @@
 | --------- | ------------------------------------------------------------------------------------------------------ |
 | character | rain, [studio.blender.org/characters/rain](https://studio.blender.org/characters/rain/v4/), marked free |
 | credit    | rain rig (cc) blender foundation \| studio.blender.org                                                 |
-| rig       | cloudrig, made for blender 5.2 lts. ships ik and fk arms and a properties bone with the ik/fk switches |
+| rig       | cloudrig, made for blender 5.2 lts. ships ik arms, fk arms, a properties bone holding the ik/fk switches |
 | script    | [`examples/pose-loop/pose_loop.py`](../../examples/pose-loop/pose_loop.py)                             |
 | spec      | [`examples/pose-loop/specs/rain-wave.json`](../../examples/pose-loop/specs/rain-wave.json)             |
 | render    | cycles on the a10g, 64 samples, 480x600, transparent film, shadow catcher, three area lights, 48 frames |
@@ -17,12 +17,12 @@
 the file opens with the rig in the rest pose, arms straight out. two steps turn that into a pose:
 
 - **pose through the rig's own controls.** cloudrig arms start in ik, so rotating the fk bones does nothing until
-  the switch moves. the spec sets `Properties_IKFK` `ik_arm_left` and `ik_arm_right` to 0, then keys
-  `FK-Upperarm`, `FK-Forearm` and `FK-Hand`. cloudrig is built to be animated through those controls, never the deform
+  the switch moves. the spec sets `Properties_IKFK` `ik_arm_left`, `ik_arm_right` to 0, then keys
+  `FK-Upperarm`, `FK-Forearm`, `FK-Hand`. cloudrig is built to be animated through those controls. do not key the deform
   bones.
-- **move the character, not the camera.** the camera is fixed. the forearm and hand swing on a sine that ends where
-  the swing starts (`sin(2 pi (cycles t / frames + phase))`), so the loop has no seam, and the head and chest sway a few
-  degrees so she does not look frozen.
+- **move the character, not the camera.** the camera is fixed. the forearm swings with the hand on a sine that ends where
+  the swing starts (`sin(2 pi (cycles t / frames + phase))`). the loop has no seam. the head, chest sway a few
+  degrees, so rain does not look frozen.
 
 ## recreate the loop
 
@@ -39,9 +39,8 @@ bin/blender-ec2 get rain ./out
 
 ## change the loop
 
-- find the axis first. render four stills with one bone turned 60 degrees on x, then z, and compare them
-  (`--still 1`). rain's arms raise on z. each rig is different, and left and right are often mirrored.
-- check the sampled phases. a two-cycle swing sampled at frames 1, 13, 25 and 37 of 48 lands on zero every
-  time and looks frozen in a contact sheet. sample at the quarter points of one cycle.
-- other free characters on the same page (snow, ellie, einar, the sprite fright cast) use cloudrig too, so the
-  same property names and the same spec shape apply.
+- find the axis first. render four stills with one bone turned 60 degrees on x, then on z. compare them
+  (`--still 1`). rain's arms raise on z. each rig is different. left/right sides are often mirrored.
+- check the sampled phases. a two-cycle swing sampled at frames 1, 13, 25, 37 of 48 lands on zero every
+  time. that sampling looks frozen in a contact sheet. sample at the quarter points of one cycle.
+- other free characters on the same page (snow, ellie, einar, the sprite fright cast) use cloudrig too. property names, spec shape: both stay the same.

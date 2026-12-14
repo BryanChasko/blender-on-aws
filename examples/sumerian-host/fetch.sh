@@ -1,8 +1,8 @@
 #!/bin/bash
-# fetch one sumerian host rig and one animation clip from aws-samples/amazon-sumerian-hosts (mainline2.0).
+# fetch one sumerian host rig, plus one animation clip, from aws-samples/amazon-sumerian-hosts (mainline2.0).
 #   fetch.sh <bucket adult_female|adult_male> <host> <clip> <dest>
 #   fetch.sh adult_female fiona stand_idle assets
-# the gltf references the .bin and textures by relative path, so those files are fetched next to the gltf.
+# the gltf references the .bin file, plus the textures, by relative path, so those files are fetched next to the gltf.
 set -euo pipefail
 [ "$#" -eq 4 ] || { sed -n '2,5p' "$0"; exit 2; }
 BUCKET="$1" HOST="$2" CLIP="$3" DEST="$4"
