@@ -1,0 +1,5 @@
+node_modules/
+cdk.out/
+.aws-sam/
+__pycache__/
+.pytest_cache/

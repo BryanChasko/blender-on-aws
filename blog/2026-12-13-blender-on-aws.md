@@ -2,12 +2,13 @@
 
 _2026-12-13_
 
-<img src="../docs/assets/thank-you-fiona.webp" width="360" alt="the amazon sumerian host fiona signing thank-you, rendered headless on ec2">
+<img src="../docs/assets/fiona-wave.webp" width="360" alt="the amazon sumerian host fiona waving, rendered headless on ec2 on a transparent background">
 
-this is fiona, one of the amazon sumerian hosts, signing thank-you in american sign language. the sign was authored
-from its cheremes in blender, exported as a 72-frame glb clip, played back on her rig and rendered headless on an
-ec2 gpu box. the whole job, from fetching the rig to an animated webp on my laptop, took 27 seconds on the box. i
-never opened a terminal on that machine. it has no ssh key, and nothing can reach it from the internet.
+this is fiona, one of the amazon sumerian hosts, waving. blender put the hosts' wave gesture on top of her idle,
+the way the hosts engine plays it, and rendered it with cycles on an ec2 gpu box with no monitor. i never opened a
+terminal on that machine. it has no ssh key, and nothing can reach it from the internet. the same box renders the
+asl sign clips for [blender-asl-cheremes-public](https://github.com/BryanChasko/blender-asl-cheremes-public): 157
+of them in about 12.5 minutes.
 
 here is how it got that way, including the parts that went wrong.
 
@@ -70,7 +71,7 @@ to test the setup beyond my own rigs i pulled three outside sources onto the box
 - mayu from picchu, a fuzzypixel short shared in the
   [nimble studio demo assets](https://github.com/aws-samples/nimblestudio-demo-assets).
 
-<img src="../docs/assets/mayu-turntable.webp" width="300" alt="turntable of mayu from the fuzzypixel short picchu">
+<img src="../docs/assets/mayu-garden.webp" width="300" alt="mayu from the fuzzypixel short picchu waving on a garden path">
 
 mayu killed the box. her render rig subdivides at render time: one surface-deform target goes from 99,152 to
 396,608 polygons. on the 16 gb `g5.xlarge` the kernel killed blender with exit 137. capping subdivision at level 1
@@ -114,3 +115,11 @@ everything here, the scripts, the iam policies and the lessons, is in
 
 _rain rig (cc) blender foundation | studio.blender.org. mayu from picchu by fuzzypixel, an amazon creative team,
 cc-by-nc-4.0. fiona from amazon sumerian hosts, cc-by-4.0._
+
+## what the first renders got wrong
+
+the first version of this page had a thank-you sign played raw on fiona's bind pose and turntables of rain and
+mayu. the sign looked like a hand at her throat, the two characters stood in their rest poses, and the spinning
+made people queasy. the fixes are in the guides: [fiona](../docs/guides/fiona.md) plays gestures additively over
+her idle, [rain](../docs/guides/rain.md) is posed through her fk controls with a still camera, and
+[mayu](../docs/guides/mayu.md) waves on a garden path that is the hdri projected as ground, composited on the box.

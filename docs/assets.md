@@ -5,14 +5,14 @@ command from `examples/`.
 
 <table>
   <tr>
-    <td width="33%"><img src="assets/thank-you-fiona.webp" width="100%" alt="the amazon sumerian host fiona signing thank-you, rendered headless on ec2"></td>
-    <td width="33%"><img src="assets/rain-turntable.webp" width="100%" alt="turntable of the blender studio character rain"></td>
-    <td width="33%"><img src="assets/mayu-turntable.webp" width="100%" alt="turntable of mayu from the fuzzypixel short picchu"></td>
+    <td width="33%"><img src="assets/fiona-wave.webp" width="100%" alt="the amazon sumerian host fiona waving, transparent background"></td>
+    <td width="33%"><img src="assets/rain-wave.webp" width="100%" alt="the blender studio character rain waving, transparent background"></td>
+    <td width="33%"><img src="assets/mayu-garden.webp" width="100%" alt="mayu from the fuzzypixel short picchu waving on a garden path"></td>
   </tr>
   <tr>
-    <td>fiona from amazon sumerian hosts, playing the asl sign thank-you exported by blender-asl-cheremes-public. the clip plays raw on the bind pose, so the off hand stays in the rig's rest pose; in the engine it is added on top of the idle. 36 rendered frames packed into a 30-frame webp (img2webp merges identical frames), 27 s for the whole job</td>
-    <td>rain rig (cc) blender foundation | studio.blender.org. eevee turntable, 24 frames in 23 s</td>
-    <td>mayu from picchu by fuzzypixel, an amazon creative team (cc-by-nc-4.0). eevee turntable with the file's own world, 21.9 gb peak ram</td>
+    <td valign="top">fiona from amazon sumerian hosts, the <code>wave</code> gesture added over <code>stand_idle</code>. <a href="guides/fiona.md">guide</a></td>
+    <td valign="top">rain rig (cc) blender foundation | studio.blender.org, posed through her fk controls. <a href="guides/rain.md">guide</a></td>
+    <td valign="top">mayu from picchu by fuzzypixel, an amazon creative team (cc-by-nc-4.0), on the garden hdri projected as ground. <a href="guides/mayu.md">guide</a></td>
   </tr>
 </table>
 

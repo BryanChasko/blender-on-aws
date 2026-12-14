@@ -1,0 +1,59 @@
+{
+  "rig": "RIG-rain",
+  "props": {
+    "Properties_IKFK": {
+      "ik_arm_left": 0.0,
+      "ik_arm_right": 0.0
+    }
+  },
+  "bones": {
+    "FK-Upperarm.L": {
+      "rot": [0, 0, -72]
+    },
+    "FK-Forearm.L": {
+      "rot": [0, 0, -10]
+    },
+    "FK-Upperarm.R": {
+      "rot": [0, 0, -30]
+    },
+    "FK-Forearm.R": {
+      "rot": [0, 0, -72],
+      "osc": [[2, 24, 0.0, 2]]
+    },
+    "FK-Hand.R": {
+      "rot": [0, 0, 8],
+      "osc": [[2, 14, 0.1, 2]]
+    },
+    "FK-Head": {
+      "rot": [0, 0, 0],
+      "osc": [[1, 4, 0.0]]
+    },
+    "MSTR-Chest": {
+      "rot": [0, 0, 0],
+      "osc": [[1, 2, 0.0]]
+    }
+  },
+  "camera": {
+    "target": [0, 0, 1.05],
+    "offset": [0.6, -3.9, 0.1],
+    "lens": 62
+  },
+  "world": {
+    "transparent": true
+  },
+  "lights": {
+    "key": [
+      350,
+      [1.6, -2.2, 1.6]
+    ],
+    "fill": [
+      120,
+      [-2.0, -1.6, 0.6]
+    ],
+    "rim": [
+      260,
+      [0.4, 2.2, 1.8]
+    ]
+  },
+  "shadow_catcher": true
+}
