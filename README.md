@@ -4,6 +4,22 @@ render with blender on an amazon ec2 gpu instance. the steps below launch the in
 the gpu, then copy the frames back. commands go through aws systems manager, files through amazon s3, so the
 instance needs no ssh key, no open port.
 
+## start here: cpu work
+
+most blender work does not need a gpu. rigging, animation, grease pencil, glb export, file conversion: these run on a
+cpu instance for cents an hour. measured 2026-12-15 on one `c7a.2xlarge` (8 amd cores, on-demand), blender 5.2.5:
+
+| job                                                        | result                 |
+| ---------------------------------------------------------- | ---------------------- |
+| 32-sided arm, subdivided, 3-bone armature, automatic weights | 0.2 s                  |
+| 48-frame pose bake on every bone                           | under 0.1 s            |
+| glb export with animation                                  | 0.4 s, 180 kb          |
+| grease pencil stroke, 4 frames at 600x720, eevee on mesa   | 22.9 s                 |
+
+use the cpu path for rigging, animation, grease pencil, glb export, conversions. eevee on the cpu runs far slower
+than on the gpu, so a long grease pencil sequence belongs on the gpu path. the gpu path below covers eevee, cycles
+optix, production renders. the commands are in [docs/cpu-instances.md](docs/cpu-instances.md).
+
 <table>
   <tr>
     <td width="33%" align="center"><img src="docs/assets/fiona-wave.webp" width="100%" alt="the amazon sumerian host fiona waving, transparent background"></td>
@@ -24,7 +40,7 @@ instance needs no ssh key, no open port.
   </tr>
 </table>
 
-every loop renders on a `g5.2xlarge` with cycles on optix. each guide lists the input files with the one command
+every loop renders on a `g5.2xlarge` with cycles on optix. the loops above are gpu work; the cpu path comes first in this readme. each guide lists the input files with the one command
 that reproduces the loop.
 
 ## <img src="docs/assets/banner-choose.webp" height="56" alt="1. choose an instance">
