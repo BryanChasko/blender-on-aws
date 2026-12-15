@@ -18,7 +18,7 @@ cpu instance for cents an hour. measured 2026-12-15 on one `c7a.2xlarge` (8 amd 
 
 use the cpu path for rigging, animation, grease pencil, glb export, conversions. eevee on the cpu runs far slower
 than on the gpu, so a long grease pencil sequence belongs on the gpu path. the gpu path below covers eevee, cycles
-optix, production renders. the commands are in [docs/cpu-instances.md](docs/cpu-instances.md).
+optix, production renders. commands: [docs/cpu-instances.md](docs/cpu-instances.md). gpu rebuild, removal: [docs/runbook.md](docs/runbook.md).
 
 <table>
   <tr>

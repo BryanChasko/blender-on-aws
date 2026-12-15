@@ -6,7 +6,7 @@ ids are shortened: `make state` prints the full ids. every item updates the matc
 
 | instance | account profile | region | type | state | spot request | owner | checked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| i-...c117 | aerospaceug-admin | us-west-2 | g5.2xlarge spot | stopped | sir-bq7g16yh (disabled, persistent) | this repo | 2026-12-14 by `make state`, unchanged by item 1 |
+| gpu instance, id in local state | aerospaceug-admin | us-west-2 | g6.xlarge spot, stopped | stopped | new request, persistent | this repo | 2026-12-15 rebuilt, see runbook |
 
 other instances in both accounts belong to other projects. no gpu instance of this repo is running. spot quota in us-west-2: 8 vcpu in aerospaceug-admin, 32 in jitsi-video-hosting.
 
@@ -27,6 +27,7 @@ other instances in both accounts belong to other projects. no gpu instance of th
 | 2026-12-14 | #8 live: a bench session ran launch, up, put, run, get, status, down, terminate on one t3.small on-demand, every step exit 0, about 3 minutes. `bin/blender-ec2 run` now samples ram once before the 2 s sleep, so short jobs print `peak_ram_mib` | public repo | none for #8 |
 | 2026-12-14 | #9 rest: the aws mcp start, send-command, stop script ran end to end through the hosted sandbox on a t3.small (55 s, every call success), output in `docs/aws-mcp.md` | public repo | none |
 | 2026-12-15 | readme leads with the cpu path: rigging, animation, grease pencil, glb export measured on one c7a.2xlarge (0.2 s weights, 0.4 s glb, 22.9 s grease pencil frames). `docs/cpu-instances.md` records the run | public repo | gpu grease pencil sequence, the g5 spot re-run of the mcp nvidia line |
+| 2026-12-15 | the g5.2xlarge (test instance, stopped) is terminated after the spot request was cancelled. a fresh g6.xlarge spot rebuilt from the repo reached READY in about 3 minutes, ran an optix job, exit 0. `docs/runbook.md` covers use, rebuild from nothing, removal | public repo | none |
 
 ## cleanup
 
@@ -41,3 +42,4 @@ other instances in both accounts belong to other projects. no gpu instance of th
 - #8 live: the t3.small test instance terminated (describe-instances: terminated). the two benchtest tarballs deleted, `run-blender/` lists 0 objects. both bench sessions the driver opened ended (http 200)
 - #9 rest: the t3.small on-demand mcp test instance launched, stopped, terminated (exit 0). no spot request, no s3 objects
 - cpu readme test: c7a.2xlarge on-demand, id in the terminal log only. launched, terminated, exit 0. s3 job prefix `cpurun` removed, 2 objects. the t3.small test instance is terminated. the mcp test instance is terminated.
+- 2026-12-15 teardown: g5.2xlarge terminated. spot request sir-bq7g16yh cancelled. exit 0 for each. disk of about 100 gb gone. the g6 job `rebuild` is deleted, with the s3 tarballs of that job.
