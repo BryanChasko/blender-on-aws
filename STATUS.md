@@ -26,6 +26,7 @@ other instances in both accounts belong to other projects. no gpu instance of th
 | 2026-12-14 | #8: `docs/restricted-session.md` gains a policy simulator check, the verified allow, deny table for the two bench roles. no instance launched | public repo | done: bench role widened (bryanchasko-bench pr 342), live run below |
 | 2026-12-14 | #8 live: a bench session ran launch, up, put, run, get, status, down, terminate on one t3.small on-demand, every step exit 0, about 3 minutes. `bin/blender-ec2 run` now samples ram once before the 2 s sleep, so short jobs print `peak_ram_mib` | public repo | none for #8 |
 | 2026-12-14 | #9 rest: the aws mcp start, send-command, stop script ran end to end through the hosted sandbox on a t3.small (55 s, every call success), output in `docs/aws-mcp.md` | public repo | none |
+| 2026-12-15 | readme leads with the cpu path: rigging, animation, grease pencil, glb export measured on one c7a.2xlarge (0.2 s weights, 0.4 s glb, 22.9 s grease pencil frames). `docs/cpu-instances.md` records the run | public repo | gpu grease pencil sequence, the g5 spot re-run of the mcp nvidia line |
 
 ## cleanup
 
@@ -39,3 +40,4 @@ other instances in both accounts belong to other projects. no gpu instance of th
 - item 2: the g6.xlarge spot instance (launched 2026-12-14 18:36, us-west-2b) stopped, spot request cancelled (exit 0), instance terminated (exit 0). s3 job objects under `run-blender/samples/` deleted, the prefix lists empty. about 25 minutes of g6 runtime
 - #8 live: the t3.small test instance terminated (describe-instances: terminated). the two benchtest tarballs deleted, `run-blender/` lists 0 objects. both bench sessions the driver opened ended (http 200)
 - #9 rest: the t3.small on-demand mcp test instance launched, stopped, terminated (exit 0). no spot request, no s3 objects
+- cpu readme test: c7a.2xlarge on-demand, id in the terminal log only. launched, terminated, exit 0. s3 job prefix `cpurun` removed, 2 objects. the t3.small test instance is terminated. the mcp test instance is terminated.

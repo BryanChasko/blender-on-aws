@@ -40,3 +40,22 @@ MARKET=ondemand AMI_PARAM=/aws/service/ami-amazon-linux-latest/al2023-ami-kernel
 
 `user-data.sh` sees no `nvidia-smi`. the same script renders one cycles cpu probe instead of the gpu probe, then writes
 `READY cpu ... cores=8`. `bin/blender-ec2 run` drops `--gpu-backend vulkan` from `$BLENDER` on an instance without a gpu.
+
+## measured: rig, animation, grease pencil, export
+
+verified 2026-12-15 by `bin/blender-ec2 run` on one `c7a.2xlarge` (8 vcpu), on-demand, blender 5.2.5, the
+amazon linux 2023 image, with [`examples/measure`](../examples/measure) for memory. the scripts were a 32-sided
+cylinder with a subdivision modifier, a three-bone armature with `ARMATURE_AUTO` weights, a 48-frame pose bake, a
+grease pencil stroke rendered 4 frames at 600x720 with eevee on mesa software opengl, plus `export_scene.gltf`.
+
+| job                                 | seconds | result                                 |
+| ----------------------------------- | ------- | -------------------------------------- |
+| automatic weights                   | 0.2     | 770 vertices                           |
+| pose bake, 48 frames, every bone    | under 0.1 | visual keying on                     |
+| glb export with animation           | 0.4     | 180308 bytes                           |
+| grease pencil, 4 frames, eevee      | 22.9    | exit 0, peak blender ram about 2.5 gb  |
+
+the eevee frames render on mesa software opengl. blender logs `EGL_BAD_MATCH` once per process, then renders. the
+frames are correct. the time is the cost of the software renderer.
+
+the instance was terminated after the run. the job files were removed from s3.
