@@ -32,6 +32,7 @@ other instances in both accounts belong to other projects. no gpu instance of th
 | 2026-12-25 | snowflakes v2: modeled arms per the video flow, bevel plus auto smooth plus weighted normal. 11 stills in 7 s, peak ram 1132 mib, exit 0. tarballs deleted. stop issued, settling at last check | branch `agent/20261225-snowflakes-ec2`, open review | consolidated draft rewritten around the new set |
 | 2026-12-25 | snowflakes v4: three-quarter camera, sun plus area fill, wider seed spread. 11 stills in 4 s, peak ram 1057 mib, exit 0. tarballs deleted. stop issued after fetch | branch `agent/20261225-snowflakes-ec2`, open review | procedure rewrite with commands plus before/after |
 | 2026-12-25 | snowflakes desk run on blender-asl-spot-run4-g5 (a10g, jitsi account): same seeds, 11 stills in 14 s, exit 0, pixels match the g6 set. tarballs deleted, machine stopped, kept | branch `agent/20261225-snowflakes-ec2`, open review | per operator order, art runs on the desk machine |
+| 2026-12-25 | snowflakes looks launch: desk g5 spot 0.4974 us-west-2a (g5.xlarge, Linux/UNIX). stop command `bin/blender-ec2 down` recorded before start, launch via `bin/blender-ec2 up` with desk env | branch `agent/20261225-snowflakes-ec2`, open review | 17 stills (top plus glow), fetch, stop, verify |
 
 ## cleanup
 
