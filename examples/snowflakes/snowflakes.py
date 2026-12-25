@@ -44,13 +44,34 @@ def setup_scene(size):
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = 5.2
     scene.camera = cam
+    bpy.ops.object.light_add(type="SUN", location=(3, -2, 5))
+    sun = bpy.context.active_object
+    sun.data.energy = 3.0
+    bpy.ops.object.light_add(type="AREA", location=(-4, 3, 6))
+    fill = bpy.context.active_object
+    fill.data.energy = 120.0
+    fill.data.size = 5.0
     mat = bpy.data.materials.new("flake_ice")
     mat.use_nodes = True
-    out = mat.node_tree.nodes["Material Output"]
-    emis = mat.node_tree.nodes.new(type="ShaderNodeEmission")
-    emis.inputs["Color"].default_value = (0.82, 0.9, 1.0, 1.0)
-    emis.inputs["Strength"].default_value = 1.25
-    mat.node_tree.links.new(emis.outputs[0], out.inputs[0])
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    out = nodes["Material Output"]
+    bsdf = nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (0.62, 0.83, 1.0, 1.0)
+    bsdf.inputs["Metallic"].default_value = 0.65
+    bsdf.inputs["Roughness"].default_value = 0.32
+    noise = nodes.new(type="ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 4.0
+    noise.inputs["Detail"].default_value = 2.0
+    links.new(noise.outputs["Fac"], bsdf.inputs["Roughness"])
+    emis = nodes.new(type="ShaderNodeEmission")
+    emis.inputs["Color"].default_value = (0.62, 0.83, 1.0, 1.0)
+    emis.inputs["Strength"].default_value = 0.35
+    mix = nodes.new(type="ShaderNodeMixShader")
+    mix.inputs["Fac"].default_value = 0.22
+    links.new(bsdf.outputs[0], mix.inputs[1])
+    links.new(emis.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], out.inputs[0])
     return mat
 
 
@@ -86,13 +107,13 @@ class Outline:
     def arm(self, length, segs, branch_segs, branch_ang, branch_f):
         """one arm along +x: tapered stem plus two-segment side twigs."""
         radii = [0.10 + (length - 0.10) * i / segs for i in range(segs + 1)]
-        widths = [0.052 * (1 - 0.11 * i) for i in range(segs + 1)]
+        widths = [0.060 * (1 - 0.12 * i) for i in range(segs + 1)]
         spine = [(r, 0.0) for r in radii]
         self.strip(spine, widths)
         for i in branch_segs:
             if i > segs:
                 continue
-            bx, bw = radii[i], widths[i] * 0.62
+            bx, bw = radii[i], widths[i] * 0.68
             for side in (1, -1):
                 ba = side * branch_ang
                 dx, dy = math.cos(ba), math.sin(ba)
@@ -106,8 +127,8 @@ class Outline:
 def build_flake(seed, max_seg, mat):
     rng = random.Random(seed)
     out = Outline()
-    ring = [(0.16 * math.cos(math.radians(60 * j)),
-             0.16 * math.sin(math.radians(60 * j))) for j in range(6)]
+    ring = [(0.18 * math.cos(math.radians(60 * j)),
+             0.18 * math.sin(math.radians(60 * j))) for j in range(6)]
     out.faces.append(tuple(out.pt(x, y) for x, y in ring))
     arm_len = rng.uniform(1.7, 2.0)
     branch_ang = math.radians(rng.uniform(34, 52))
@@ -135,10 +156,10 @@ def build_flake(seed, max_seg, mat):
     bpy.context.view_layer.objects.active = o
     o.select_set(True)
     sol = o.modifiers.new("thick", "SOLIDIFY")
-    sol.thickness = 0.045
+    sol.thickness = 0.055
     sol.offset = 0.0
     bev = o.modifiers.new("edge", "BEVEL")
-    bev.width = 0.012
+    bev.width = 0.014
     bev.segments = 2
     bpy.ops.object.shade_smooth()
     bpy.ops.object.shade_auto_smooth()

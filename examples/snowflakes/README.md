@@ -38,7 +38,7 @@ instances grids on a six-point circle, poisson scatter, randomized
 rotation plus scale, exposed points count, seed pattern, rotation,
 emission material, realized plus applied. the script exposes seed plus
 stage on the command line, the headless form of those modifier inputs,
-renders emissive on dark.
+renders icy principled with a touch of emission for headless readability.
 video: [nodes snowflake generator](https://www.youtube.com/watch?v=re37o7JFku8).
 
 the script runs headless with factory startup, prints one line per
