@@ -1,12 +1,14 @@
-"""procedural unique snowflakes for the blender on ec2 post.
+"""seeded snowflakes, scripted form of the hand-modeled flow.
 
 usage:
-    blender -b --factory-startup -P snowflakes.py -- --outdir /tmp/snowflakes
+    blender -b --factory-startup -P snowflakes.py -- --outdir out --size 900
 
-builds 6-fold symmetric flakes from tapered cuboids. arms match inside
-one flake. seeds differ across flakes. renders top-down
-orthographic stills, one per variant plus a 5-stage growth sequence of
-seed 7. stills only, no animated webp, for builder center limits.
+one half arm gets modeled from seed values, mirrored across the arm
+axis, rotated into six copies, merged by distance, thickened, finished
+with bevel plus auto smooth plus weighted normal. the arm build plus
+the finish follow the hand-modeling tutorial. exposed seed plus stage
+inputs follow the generator tutorial, which exposes points count, seed
+pattern, rotation in the modifier. stills only, no animated webp.
 """
 import argparse
 import math
@@ -42,71 +44,107 @@ def setup_scene(size):
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = 5.2
     scene.camera = cam
-    bpy.ops.object.light_add(type="SUN", location=(3, -2, 5))
-    sun = bpy.context.active_object
-    sun.data.energy = 3.0
     mat = bpy.data.materials.new("flake_ice")
     mat.use_nodes = True
-    bsdf = mat.node_tree.nodes["Principled BSDF"]
-    bsdf.inputs["Base Color"].default_value = (0.85, 0.93, 1.0, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.25
-    bsdf.inputs["Metallic"].default_value = 0.1
+    out = mat.node_tree.nodes["Material Output"]
+    emis = mat.node_tree.nodes.new(type="ShaderNodeEmission")
+    emis.inputs["Color"].default_value = (0.82, 0.9, 1.0, 1.0)
+    emis.inputs["Strength"].default_value = 1.25
+    mat.node_tree.links.new(emis.outputs[0], out.inputs[0])
     return mat
 
 
-def bar(p0, p1, width, mat):
-    mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
-    length = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-    if length < 1e-6:
-        return
-    ang = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
-    bpy.ops.mesh.primitive_cube_add(location=(mx, my, 0))
-    o = bpy.context.active_object
-    o.scale = (length / 2, width, 0.03)
-    o.rotation_euler = (0, 0, ang)
-    o.data.materials.append(mat)
+class Outline:
+    """flat flake outline, verts deduped so copies merge by distance."""
 
+    def __init__(self):
+        self.key = {}
+        self.verts = []
+        self.faces = []
 
-def polar(r, a):
-    return (r * math.cos(a), r * math.sin(a))
+    def pt(self, x, y):
+        k = (round(x, 4), round(y, 4))
+        i = self.key.get(k)
+        if i is None:
+            i = len(self.verts)
+            self.key[k] = i
+            self.verts.append((x, y, 0.0))
+        return i
+
+    def quad(self, a, b, c, d):
+        self.faces.append((a, b, c, d))
+
+    def strip(self, spine, widths):
+        """ribbon along spine points, mirrored across the arm axis."""
+        top, bot = [], []
+        for (x, y), w in zip(spine, widths):
+            top.append(self.pt(x, y + w))
+            bot.append(self.pt(x, y - w))
+        for i in range(len(spine) - 1):
+            self.quad(top[i], top[i + 1], bot[i + 1], bot[i])
+
+    def arm(self, length, segs, branch_segs, branch_ang, branch_f):
+        """one arm along +x: tapered stem plus two-segment side twigs."""
+        radii = [0.10 + (length - 0.10) * i / segs for i in range(segs + 1)]
+        widths = [0.052 * (1 - 0.11 * i) for i in range(segs + 1)]
+        spine = [(r, 0.0) for r in radii]
+        self.strip(spine, widths)
+        for i in branch_segs:
+            if i > segs:
+                continue
+            bx, bw = radii[i], widths[i] * 0.62
+            for side in (1, -1):
+                ba = side * branch_ang
+                dx, dy = math.cos(ba), math.sin(ba)
+                seg = bw / math.sin(math.radians(28)) + 0.10
+                p0 = (bx, 0.0)
+                p1 = (bx + seg * dx * branch_f, seg * dy * branch_f)
+                p2 = (p1[0] + seg * 0.7 * dx * branch_f, p1[1] + seg * 0.7 * dy * branch_f)
+                self.strip([p0, p1, p2], [bw, bw * 0.6, bw * 0.3])
 
 
 def build_flake(seed, max_seg, mat):
     rng = random.Random(seed)
+    out = Outline()
+    ring = [(0.16 * math.cos(math.radians(60 * j)),
+             0.16 * math.sin(math.radians(60 * j))) for j in range(6)]
+    out.faces.append(tuple(out.pt(x, y) for x, y in ring))
     arm_len = rng.uniform(1.7, 2.0)
-    branch_ang = math.radians(rng.uniform(32, 58))
-    branch_f = rng.uniform(0.45, 0.7)
-    tip_f = rng.uniform(0.5, 0.75)
-    n_seg = 6
+    branch_ang = math.radians(rng.uniform(34, 52))
+    branch_f = rng.uniform(0.55, 0.8)
     branch_segs = sorted(rng.sample([2, 3, 4, 5], k=3))
-    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.16, depth=0.06, location=(0, 0, 0))
-    bpy.context.active_object.data.materials.append(mat)
     for k in range(6):
-        base = math.radians(k * 60 + rng.uniform(-1.5, 1.5))
-        radii = [0.14 + (arm_len - 0.14) * i / n_seg for i in range(n_seg + 1)]
-        pts = [polar(r, base) for r in radii]
-        for i in range(min(max_seg, n_seg)):
-            w = 0.055 * (1 - 0.09 * i)
-            bar(pts[i], pts[i + 1], w, mat)
-            if (i + 1) in branch_segs and (i + 1) <= max_seg:
-                for side in (1, -1):
-                    ba = base + side * branch_ang
-                    bl = (radii[i + 1] - radii[i]) * branch_f * 2.2
-                    j0 = pts[i + 1]
-                    j1 = (j0[0] + bl * math.cos(ba), j0[1] + bl * math.sin(ba))
-                    bar(j0, j1, w * 0.7, mat)
-                    t1 = (j1[0] + bl * tip_f * math.cos(ba - side * 0.25),
-                          j1[1] + bl * tip_f * math.sin(ba - side * 0.25))
-                    bar(j1, t1, w * 0.45, mat)
-    bpy.ops.object.select_all(action="DESELECT")
-    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
-    for o in meshes:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = meshes[0]
-    bpy.ops.object.join()
-    joined = bpy.context.active_object
-    joined.name = f"flake_{seed}_{max_seg}"
-    return joined
+        rot = math.radians(60 * k + rng.uniform(-0.8, 0.8))
+        arm = Outline()
+        arm.arm(arm_len, max_seg, [s for s in branch_segs if s <= max_seg],
+                branch_ang, branch_f)
+        ca, sa = math.cos(rot), math.sin(rot)
+        remap = {}
+        for (x, y, z) in arm.verts:
+            remap[(round(x, 4), round(y, 4))] = out.pt(x * ca - y * sa, x * sa + y * ca)
+        for f in arm.faces:
+            pts = [arm.verts[i][:2] for i in f]
+            out.faces.append(tuple(
+                remap[(round(x, 4), round(y, 4))] for x, y in pts))
+    mesh = bpy.data.meshes.new(f"flake_{seed}_{max_seg}")
+    mesh.from_pydata(out.verts, [], out.faces)
+    mesh.update()
+    o = bpy.data.objects.new(f"flake_{seed}_{max_seg}", mesh)
+    bpy.context.scene.collection.objects.link(o)
+    o.data.materials.append(mat)
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    sol = o.modifiers.new("thick", "SOLIDIFY")
+    sol.thickness = 0.045
+    sol.offset = 0.0
+    bev = o.modifiers.new("edge", "BEVEL")
+    bev.width = 0.012
+    bev.segments = 2
+    bpy.ops.object.shade_smooth()
+    bpy.ops.object.shade_auto_smooth()
+    wn = o.modifiers.new("weightnorm", "WEIGHTED_NORMAL")
+    wn.weight = 50
+    return o
 
 
 def clear_flakes():
@@ -126,10 +164,10 @@ def main():
     jobs += [(7, st, f"growth-seed-7-stage-{n + 1:02d}") for n, st in enumerate([2, 3, 4, 5, 6])]
     for seed, max_seg, name in jobs:
         clear_flakes()
-        build_flake(seed, max_seg, mat)
+        flake = build_flake(seed, max_seg, mat)
         scene.render.filepath = os.path.join(a.outdir, name + ".png")
         bpy.ops.render.render(write_still=True)
-        print(f"rendered {name}")
+        print(f"rendered {name} verts={len(flake.data.vertices)}")
     print(f"done: {len(jobs)} stills in {a.outdir}")
 
 

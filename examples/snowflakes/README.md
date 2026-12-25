@@ -24,12 +24,23 @@ each flake stays unique, reproducible from the seed alone.
 
 ## method
 
-two community paths cover this subject. a mesh-modeling tutorial
-builds one flake by hand: [model snowflakes by hand](https://www.youtube.com/watch?v=nBA6cGFj4ag).
-a geometry-nodes tutorial builds a parametric generator: [nodes generator](https://www.youtube.com/watch?v=re37o7JFku8).
+the hand-modeling tutorial from [Ryan King Art](https://www.youtube.com/@RyanKingArt)
+builds one flake: thin plane, mirror half with clipping, extruded
+branch points, empty plus array object-offset around center, merge by
+distance, extrude thickness, small bevel, smooth shade, weighted normal
+plus auto smooth, icy blue material with noise into roughness plus
+metallic up. the script runs each step with seed values in place of
+mouse moves.
+video: [hand-modeled snowflake](https://www.youtube.com/watch?v=nBA6cGFj4ag).
 
-this job takes a third path, scripted seeded mesh. hand modeling
-does not scale to variants. a node graph needs versioning alongside
-the post. the script runs headless with factory startup, prints one
-line per still, exits nonzero on failure, renders through the eevee
-vulkan path in [gpu rendering](../../docs/gpu-rendering.md).
+the generator tutorial from [Photini By Design](https://www.youtube.com/@PhotiniByDesign)
+instances grids on a six-point circle, poisson scatter, randomized
+rotation plus scale, exposed points count, seed pattern, rotation,
+emission material, realized plus applied. the script exposes seed plus
+stage on the command line, the headless form of those modifier inputs,
+renders emissive on dark.
+video: [nodes snowflake generator](https://www.youtube.com/watch?v=re37o7JFku8).
+
+the script runs headless with factory startup, prints one line per
+still, exits nonzero on failure, renders through the eevee vulkan path
+in [gpu rendering](../../docs/gpu-rendering.md).
