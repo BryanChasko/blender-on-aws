@@ -39,18 +39,21 @@ def setup_scene(size):
     bg = world.node_tree.nodes["Background"]
     bg.inputs["Color"].default_value = (0.008, 0.02, 0.06, 1.0)
     bg.inputs["Strength"].default_value = 1.0
-    bpy.ops.object.camera_add(location=(0, 0, 8))
+    bpy.ops.object.camera_add(location=(2.8, -3.4, 6.8))
     cam = bpy.context.active_object
-    cam.data.type = "ORTHO"
-    cam.data.ortho_scale = 5.2
+    cam.data.type = "PERSP"
+    cam.data.lens = 50.0
+    from mathutils import Vector
+    d = Vector((0.0, 0.0, 0.0)) - Vector(cam.location)
+    cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam
-    bpy.ops.object.light_add(type="SUN", location=(3, -2, 5))
+    bpy.ops.object.light_add(type="SUN", location=(5, -2, 4))
     sun = bpy.context.active_object
-    sun.data.energy = 3.0
-    bpy.ops.object.light_add(type="AREA", location=(-4, 3, 6))
+    sun.data.energy = 4.0
+    bpy.ops.object.light_add(type="AREA", location=(-5, 4, 5))
     fill = bpy.context.active_object
-    fill.data.energy = 120.0
-    fill.data.size = 5.0
+    fill.data.energy = 150.0
+    fill.data.size = 4.0
     mat = bpy.data.materials.new("flake_ice")
     mat.use_nodes = True
     nodes = mat.node_tree.nodes
@@ -130,10 +133,10 @@ def build_flake(seed, max_seg, mat):
     ring = [(0.18 * math.cos(math.radians(60 * j)),
              0.18 * math.sin(math.radians(60 * j))) for j in range(6)]
     out.faces.append(tuple(out.pt(x, y) for x, y in ring))
-    arm_len = rng.uniform(1.7, 2.0)
-    branch_ang = math.radians(rng.uniform(34, 52))
-    branch_f = rng.uniform(0.55, 0.8)
-    branch_segs = sorted(rng.sample([2, 3, 4, 5], k=3))
+    arm_len = rng.uniform(1.6, 2.1)
+    branch_ang = math.radians(rng.uniform(30, 60))
+    branch_f = rng.uniform(0.5, 0.9)
+    branch_segs = sorted(rng.sample([2, 3, 4, 5], k=rng.randint(2, 4)))
     for k in range(6):
         rot = math.radians(60 * k + rng.uniform(-0.8, 0.8))
         arm = Outline()
