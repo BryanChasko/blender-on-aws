@@ -29,6 +29,7 @@ other instances in both accounts belong to other projects. no gpu instance of th
 | 2026-12-15 | readme leads with the cpu path: rigging, animation, grease pencil, glb export measured on one c7a.2xlarge (0.2 s weights, 0.4 s glb, 22.9 s grease pencil frames). `docs/cpu-instances.md` records the run | public repo | gpu grease pencil sequence, the g5 spot re-run of the mcp nvidia line |
 | 2026-12-15 | the g5.2xlarge (test instance, stopped) is terminated after the spot request was cancelled. a fresh g6.xlarge spot rebuilt from the repo reached READY in about 3 minutes, ran an optix job, exit 0. `docs/runbook.md` covers use, rebuild from nothing, removal | public repo | none |
 | 2026-12-25 | snowflakes xmas job: g6.xlarge started from stopped, READY blender 5.2.5, 11 eevee stills in 10 s, peak ram 1268 mib, exit 0. stills fetched, tarballs deleted. instance stopped, verified. `examples/snowflakes/` holds the generator | branch `agent/20261225-snowflakes-ec2`, open review | builder center draft in writing-private |
+| 2026-12-25 | snowflakes v2: modeled arms per the video flow, bevel plus auto smooth plus weighted normal. 11 stills in 7 s, peak ram 1132 mib, exit 0. tarballs deleted. stop issued, settling at last check | branch `agent/20261225-snowflakes-ec2`, open review | consolidated draft rewritten around the new set |
 
 ## cleanup
 
