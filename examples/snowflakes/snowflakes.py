@@ -5,7 +5,7 @@ usage:
 
 one half arm gets modeled from seed values, mirrored across the arm
 axis, rotated into six copies, merged by distance, thickened, finished
-with bevel plus auto smooth plus weighted normal. the arm build plus
+with bevel plus smooth shade plus weighted normal. the arm build plus
 the finish follow the hand-modeling tutorial. exposed seed plus stage
 inputs follow the generator tutorial, which exposes points count, seed
 pattern, rotation in the modifier. top look: flat plate, ortho camera,
@@ -216,7 +216,6 @@ def build_flake(seed, max_seg, mat):
     bev.width = 0.014
     bev.segments = 2
     bpy.ops.object.shade_smooth()
-    bpy.ops.object.shade_auto_smooth()
     wn = o.modifiers.new('weightnorm', 'WEIGHTED_NORMAL')
     wn.weight = 50
     return o
