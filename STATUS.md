@@ -28,7 +28,7 @@ other instances in both accounts belong to other projects. no gpu instance of th
 | 2026-12-14 | #9 rest: the aws mcp start, send-command, stop script ran end to end through the hosted sandbox on a t3.small (55 s, every call success), output in `docs/aws-mcp.md` | public repo | none |
 | 2026-12-15 | readme leads with the cpu path: rigging, animation, grease pencil, glb export measured on one c7a.2xlarge (0.2 s weights, 0.4 s glb, 22.9 s grease pencil frames). `docs/cpu-instances.md` records the run | public repo | gpu grease pencil sequence, the g5 spot re-run of the mcp nvidia line |
 | 2026-12-15 | the g5.2xlarge (test instance, stopped) is terminated after the spot request was cancelled. a fresh g6.xlarge spot rebuilt from the repo reached READY in about 3 minutes, ran an optix job, exit 0. `docs/runbook.md` covers use, rebuild from nothing, removal | public repo | none |
-| 2026-12-25 | snowflakes xmas job: g6.xlarge started from stopped, READY blender 5.2.5, 11 eevee stills in 10 s, peak ram 1268 mib, exit 0. stills fetched, tarballs deleted, instance stopped. `examples/snowflakes/` holds the generator | branch `agent/20261225-snowflakes-ec2`, open review | builder center draft in writing-private |
+| 2026-12-25 | snowflakes xmas job: g6.xlarge started from stopped, READY blender 5.2.5, 11 eevee stills in 10 s, peak ram 1268 mib, exit 0. stills fetched, tarballs deleted. stop issued, state stopping at last check. `examples/snowflakes/` holds the generator | branch `agent/20261225-snowflakes-ec2`, open review | builder center draft in writing-private |
 
 ## cleanup
 
@@ -44,4 +44,4 @@ other instances in both accounts belong to other projects. no gpu instance of th
 - #9 rest: the t3.small on-demand mcp test instance launched, stopped, terminated (exit 0). no spot request, no s3 objects
 - cpu readme test: c7a.2xlarge on-demand, id in the terminal log only. launched, terminated, exit 0. s3 job prefix `cpurun` removed, 2 objects. the t3.small test instance is terminated. the mcp test instance is terminated.
 - 2026-12-15 teardown: g5.2xlarge terminated. spot request sir-bq7g16yh cancelled. exit 0 for each. disk of about 100 gb gone. the g6 job `rebuild` is deleted, with the s3 tarballs of that job.
-- snowflakes run: job `snowflakes-xmas-01` tarballs removed from the archive staging bucket prefix, both keys deleted. instance stopped, disk kept. local png out dir stays in /tmp, outside the repo.
+- snowflakes run: job `snowflakes-xmas-01` tarballs removed from the archive staging bucket prefix, both keys deleted. stop issued twice (normal, forced), state stopping at last check, disk kept. local png out dir stays in /tmp, outside the repo.
