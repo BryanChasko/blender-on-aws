@@ -31,6 +31,7 @@ other instances in both accounts belong to other projects. no gpu instance of th
 | 2026-12-25 | snowflakes xmas job: g6.xlarge started from stopped, READY blender 5.2.5, 11 eevee stills in 10 s, peak ram 1268 mib, exit 0. stills fetched, tarballs deleted. instance stopped, verified. `examples/snowflakes/` holds the generator | branch `agent/20261225-snowflakes-ec2`, open review | builder center draft in writing-private |
 | 2026-12-25 | snowflakes v2: modeled arms per the video flow, bevel plus auto smooth plus weighted normal. 11 stills in 7 s, peak ram 1132 mib, exit 0. tarballs deleted. stop issued, settling at last check | branch `agent/20261225-snowflakes-ec2`, open review | consolidated draft rewritten around the new set |
 | 2026-12-25 | snowflakes v4: three-quarter camera, sun plus area fill, wider seed spread. 11 stills in 4 s, peak ram 1057 mib, exit 0. tarballs deleted. stop issued after fetch | branch `agent/20261225-snowflakes-ec2`, open review | procedure rewrite with commands plus before/after |
+| 2026-12-25 | snowflakes desk run on blender-asl-spot-run4-g5 (a10g, jitsi account): same seeds, 11 stills in 14 s, exit 0, pixels match the g6 set. tarballs deleted, machine stopped, kept | branch `agent/20261225-snowflakes-ec2`, open review | per operator order, art runs on the desk machine |
 
 ## cleanup
 
@@ -48,3 +49,4 @@ other instances in both accounts belong to other projects. no gpu instance of th
 - 2026-12-15 teardown: g5.2xlarge terminated. spot request sir-bq7g16yh cancelled. exit 0 for each. disk of about 100 gb gone. the g6 job `rebuild` is deleted, with the s3 tarballs of that job.
 - snowflakes run: job `snowflakes-xmas-01` tarballs removed from the archive staging bucket prefix, both keys deleted. stop issued twice (normal, forced), slow aws-side settle, state stopped, disk kept. local png out dir stays in /tmp, outside the repo.
 - stuck send-command cancelled (`f6a81f6a`, InProgress on a stopping instance). the driver wait loop never times out. follow-up: bound that wait. reran the job clean after cancel as `snowflakes-xmas-04`.
+- unnamed g5 terminated (no tags, 200 gb disk), spot request cancelled first, per operator order. desk g5 stopped after the art run, disk kept.
