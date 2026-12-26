@@ -7,3 +7,4 @@ progress strip at .../approach-c-progress.webp.
 | frame | still | gate (mean / share) | lite | pro | batch verdict |
 | --- | --- | --- | --- | --- | --- |
 | rb1 | approach-c-rb1.webp (9500 bytes, curl 200, download byte-identical) | 0.1164 / 0.1371, pass: brighter than fix4 0.0417 / 0.0321, share above 0.01 floor | PASS | PASS | FAIL: hub cube gone, glass arms read; center still dense, variant slabs at edges, no bokeh field |
+| rb2 | evidence only, reverted, no s3 | 0.0921 / 0.1152, gate FAIL: darker than rb1 0.1164 | - | - | GATE FAIL: variant cutter absorb darkened the frame, hub cube returned; script reverted to rb1 |
