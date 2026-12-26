@@ -20,7 +20,7 @@ date: 2026-12-26. machine: g6.xlarge, L4 optix.
 ## reading, gap
 - the 1.6 span shifts pixels across the frame (mean diff 2.069 to
   rb1) but the hub mass stands. a mass this wide resists bites placed
-  at flake centers, so it reads as unbitten geometry or solver
+  at flake centers, so the frame reads as unbitten geometry or solver
   refusal, not plate overlap.
 - next lane work (past the batch cap): rebuild the seg as a narrow
   arm ribbon (suspect one revisited), then emission plus fstop.
