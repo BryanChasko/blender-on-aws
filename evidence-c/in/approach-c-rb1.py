@@ -133,7 +133,7 @@ def add_cutter_and_rig(name, location, base_rot_z, size=2.0):
     # the files carry at 0.5 influence. base rotations below are the
     # file values, the constraint shapes the live result.
     # rb1 hub fix: the hero cube ships absorbed (tiny) so the union
-    # leaves the hub open and the arms carry the branching.
+    # leaves the hub open, arms carry the branching.
     bpy.ops.mesh.primitive_cube_add(size=size, location=location)
     cutter = bpy.context.view_layer.objects.active
     cutter.name = name
